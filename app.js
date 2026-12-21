@@ -126,7 +126,7 @@ function unitChoices32(name){
 }
 function codeRules220(book=state.book31){
  const x=book?.rules220||{};
- return {root:x.root||'GA',digits:x.digits||2,groups:groups215().map(key=>{
+ return {sep:['_','-','.'].includes(x.sep)?x.sep:'_',root:x.root||'GA',digits:x.digits||2,groups:groups215().map(key=>{
  const prefix=key.match(/\(([A-Z]{2})\)$/)?.[1]||'';
  return {key,prefix,letter:!['WC','TM'].includes(prefix),...x.groups?.find(v=>v.key===key)}
  })}
@@ -151,7 +151,7 @@ function valid220(code,old){
 function rules32(table,all){
  const r=state.book31.sheets[0].rows,c=codeRules220(),total=all.length;
  const rows=c.groups.map(g=>{const n=all.filter(m=>m.group===g.key).length;return [null,title215(g.key),c.root+'.'+g.prefix,g.letter?'Có':'Không',next32(g.key,'Thép',all,c),n]});
- return '<div class="row"><h3 class="grow">Quy tắc mã vật tư</h3>'+(state.profile.role==='director'?'<button class="btn small" type="button" data-action="rules220">Sửa</button>':'')+'</div><p>Tiền tố <b>'+esc(c.root)+'</b> · Số thứ tự tối thiểu '+c.digits+' chữ số</p>'+table(['Nhóm vật tư','Đầu mã','Chữ đầu tên','Mã tiếp theo với chữ T','Số vật tư'],[...rows,[null,'Tổng','','','',total]])+'<h4>Cấu trúc mã</h4>'+table(r[4],[[null,'Cấu trúc chuẩn',c.root+'.[Nhóm][Chữ đầu][STT]','Chữ đầu tùy theo nhóm',next32(c.groups[0].key,'Thép',all,c)],[null,'Mã tiền tố',c.root,'Dùng chung khi tạo mã mới',c.root+'.…'],[null,'Mã nhóm',c.groups.map(g=>g.prefix).join(' / '),'Hai chữ cái riêng cho từng nhóm',c.groups[0].prefix],[null,'Số thứ tự',String(1).padStart(c.digits,'0'),'Tự tăng theo đầu mã',String(2).padStart(c.digits,'0')],...r.slice(9,11).map(x=>[null,...x.slice(0,3).map(v=>String(v??'').replace(/\s*\([^)]*\)/g,'')),'—'])])
+ return '<div class="row"><h3 class="grow">Quy tắc mã vật tư</h3>'+(state.profile.role==='director'?'<button class="btn small" type="button" data-action="rules220">Sửa</button>':'')+'</div><p>Tiền tố <b>'+esc(c.root)+'</b> · Số thứ tự tối thiểu '+c.digits+' chữ số</p>'+table(['Nhóm vật tư','Đầu mã','Chữ đầu tên','Mã tiếp theo với chữ T','Số vật tư'],[...rows,[null,'Tổng','','','',total]])+'<div class="row"><h4 class="grow">Cấu trúc mã</h4>'+(state.profile.role==='director'?'<button class="btn small" type="button" data-action="rules220" aria-label="Sửa cấu trúc mã">Sửa</button>':'')+'</div>'+table(r[4],[[null,'Cấu trúc chuẩn',c.root+'.[Nhóm][Chữ đầu][STT]','Chữ đầu tùy theo nhóm',next32(c.groups[0].key,'Thép',all,c)],[null,'Mã chi tiết','[Đầu mã chính]'+c.sep+'[Ký hiệu][STT]','Có thể sửa phần sau đầu mã',c.root+'.'+(c.groups.find(g=>g.key.endsWith('(WC)'))?.prefix||'WC')+c.sep+'BC'+String(1).padStart(c.digits,'0')],[null,'Mã tiền tố',c.root,'Dùng chung khi tạo mã mới',c.root+'.…'],[null,'Mã nhóm',c.groups.map(g=>g.prefix).join(' / '),'Hai chữ cái riêng cho từng nhóm',c.groups[0].prefix],[null,'Số thứ tự',String(1).padStart(c.digits,'0'),'Tự tăng theo đầu mã',String(2).padStart(c.digits,'0')],...r.slice(9,11).map(x=>[null,...x.slice(0,3).map(v=>String(v??'').replace(/\s*\([^)]*\)/g,'')),'—'])])
 }
 function editRules220(){
  if(state.profile.role!=='director'||!state.book31)return;
@@ -160,7 +160,7 @@ function editRules220(){
  box.innerHTML=`<form><h2>Sửa quy tắc mã vật tư</h2>
  <div class="two"><label>Tiền tố<input name="root" required pattern="[A-Za-z]{1,5}" maxlength="5" value="${esc(c.root)}"></label>
  <label>Số chữ số thứ tự<select name="digits">${option([1,2,3,4,5,6].map(i=>[String(i),String(i)]),String(c.digits))}</select></label></div>
- <p>Chỉ áp dụng cho mã mới. Mã đã cấp được giữ nguyên.</p>
+ <label>Dấu phân cách mã chi tiết<select name="sep">${option([['_','Gạch dưới _'],['-','Gạch ngang -'],['.','Dấu chấm .']],c.sep)}</select></label> <p>Chỉ áp dụng cho mã mới. Mã đã cấp được giữ nguyên.</p>
  ${c.groups.map((g,i)=>`<div data-rule style="display:grid;align-items:center;grid-template-columns:2fr 1fr 1.4fr;gap:8px;margin:5px 0">
  <b>${esc(title215(g.key))}</b><input aria-label="Mã nhóm ${esc(title215(g.key))}" maxlength="2" pattern="[A-Za-z]{2}" required value="${esc(g.prefix)}"><label><input type="checkbox" style="width:auto" ${g.letter?'checked':''}> Chữ đầu tên</label></div>`).join('')}
  <p>Mã nhóm gồm 2 chữ cái và không trùng nhau.</p>
@@ -173,7 +173,7 @@ function editRules220(){
  const msg=f.querySelector('[role=alert]');msg.textContent='';let client;
  try{
  const groups=[...f.querySelectorAll('[data-rule]')].map((el,i)=>({key:c.groups[i].key,prefix:el.querySelector('input').value.toUpperCase(),letter:el.querySelector('[type=checkbox]').checked}));
- const rules220={root:f.elements.root.value.toUpperCase(),digits:Number(f.elements.digits.value),groups};
+ const rules220={sep:f.elements.sep?.value||c.sep,root:f.elements.root.value.toUpperCase(),digits:Number(f.elements.digits.value),groups};
  const dup=groups.find((g,i)=>groups.findIndex(t=>t.prefix===g.prefix)!==i);
  if(dup)throw Error('Mã nhóm '+dup.prefix+' bị trùng giữa '+groups.filter(g=>g.prefix===dup.prefix).map(g=>title215(g.key)).join(' và '));
  if(!rev||rev!==state.catalogRev)throw Error('Danh mục đã thay đổi. Mở lại để sửa.');
@@ -183,13 +183,104 @@ function editRules220(){
  const log=await client.auth.signInWithPassword({...(state.user.email?{email:state.user.email}:{phone:state.user.phone}),password:pwd.value});
  if(log.error||log.data?.user?.id!==uid||state.user?.id!==uid)throw Error('Không xác nhận được mật khẩu giám đốc. Chưa lưu thay đổi.');
  if(!box.open)return;
- const {data,error}=await client.from('material_catalog').update({workbook:{...state.book31,rules220},revision:rev+1,updated_at:new Date().toISOString()}).eq('id',1).eq('revision',rev).select('items,workbook,revision').maybeSingle();
+ const {data,error}=await client.from('material_catalog').update({workbook:{...state.book31,codes223:index223().byId,rules220},revision:rev+1,updated_at:new Date().toISOString()}).eq('id',1).eq('revision',rev).select('items,workbook,revision').maybeSingle();
  if(error)throw error;if(!data)throw Error('Danh mục đã thay đổi. Mở lại để sửa.');
  applyCatalog29(data);box.close();render();message('Đã lưu quy tắc mã vật tư.')
  }catch(err){msg.textContent=err.message}finally{pwd.value='';btn.disabled=false;if(client)await client.auth.signOut({scope:'local'}).catch(()=>{})}
  };box.showModal()
 }
-
+function prefix223(code){return String(code||'').toUpperCase().replace(/\d+$/,'')}
+function sign223(type){
+ const words=String(type).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'D').toUpperCase().match(/[A-Z0-9]+/g)||[];
+ if(words[0]==='CHAU'&&words.includes('LAVABO'))return 'LB';
+ if(words[0]==='LAVABO')return 'LB';
+ return words.slice(0,2).map(w=>w[0]).join('')||'VT'
+}
+function propose223(prefix,type,used){
+ const c=codeRules220(),head=prefix+c.sep+sign223(type);
+ let n=1,code;do{code=head+String(n++).padStart(c.digits,'0')}while(used.has(code));
+ return code
+}
+let cache223;
+function index223(){
+ if(cache223?.book===state.book31&&cache223?.rev===state.catalogRev&&cache223?.first===matIndex[0])return cache223;
+ const byId={},used=new Map(matIndex.map(m=>[m.code,m.name])),pending=[];
+ for(const m of matIndex)for(const v of m.specs||[]){
+  if(v.id==null)continue;
+  const saved=state.book31?.codes223?.[v.id];
+  if(saved){used.set(saved,m.name+' · '+v.type);byId[v.id]=saved}
+  else pending.push([m,v])
+ }
+ for(const [m,v] of pending){
+  const code=propose223(prefix223(m.code),v.type,used);
+  used.set(code,m.name+' · '+v.type);byId[v.id]=code
+ }
+ return cache223={byId,used,book:state.book31,rev:state.catalogRev,first:matIndex[0]}
+}
+function detail223(item,type){
+ const spec=item?.specs?.find(v=>v.type===type);
+ return spec&&index223().byId[spec.id]||item?.code||''
+}
+function choice223(item,selected,optional){
+ const html=catChoice('type','Quy cách / Chủng loại',types218(item),selected,optional);
+ if(!item?.specs?.length)return html;
+ return html.replace(/(<option [^>]*>)([^<]*)(<\/option>)/g,(all,tag,label,end)=>{
+  const spec=item.specs.find(v=>esc(v.type)===label),code=spec&&index223().byId[spec.id];
+  return code?tag+label+' · '+esc(code)+end:all
+ })
+}
+function setup223(box,old){
+ const f=box.querySelector('form'),password=f.querySelector('[data-auth223]'),parent=f.elements.namedItem('code');
+ function update(){
+  const prefix=prefix223(parent.value),codes=index223(),used=new Map(codes.used);
+  for(const v of old?.specs||[])used.delete(codes.byId[v.id]);
+  const rows=[...f.querySelectorAll('[data-spec30]')];let auth=!!old&&parent.value.toUpperCase()!==old.code;
+  for(const [i,row] of rows.entries()){
+   const input=row.querySelector('[data-suffix223]'),type=row.querySelector('input').value.trim(),prev=codes.byId[row.dataset.spec30];
+   row.querySelector('[data-prefix223]').textContent=prefix;
+   if(!input.dataset.manual)input.value=prev?prev.slice(prefix223(old.code).length):'';
+   input.setCustomValidity('');input.removeAttribute('aria-invalid');
+   if(!type||!input.value)continue;
+   const code=prefix+input.value;
+   if(prev?prev!==code:input.dataset.manual)auth=true;
+   const problem=used.has(code)?'Trùng mã '+code+' với '+used.get(code):(!/^[_\-.][A-Z0-9]+$/.test(input.value)?'Nhập dấu phân cách và ký hiệu, ví dụ _BC01':'');
+   if(problem){input.setCustomValidity(problem);input.setAttribute('aria-invalid','true')}
+   used.set(code,'dòng '+(i+1)+' · '+type)
+  }
+  for(const row of rows){
+   const input=row.querySelector('[data-suffix223]'),type=row.querySelector('input').value.trim();
+   if(!type||input.value)continue;
+   const code=propose223(prefix,type,used);input.value=code.slice(prefix.length);used.set(code,type)
+  }
+  const bad=rows.find(r=>r.querySelector('[data-suffix223]').validationMessage);
+  f.querySelector('[data-error223]').textContent=bad?'Dòng '+(rows.indexOf(bad)+1)+' · '+bad.querySelector('[data-suffix223]').validationMessage:'';
+  password.hidden=!auth;password.querySelector('input').required=auth;password.querySelector('input').disabled=!auth
+ }
+ f.addEventListener('input',e=>{
+  if(e.target.matches('[data-suffix223]')){
+   const prefix=prefix223(parent.value);
+   let s=e.target.value.toUpperCase().trim();
+   if(prefix&&s.startsWith(prefix))s=s.slice(prefix.length);
+   if(s&&!/^[_\-.]/.test(s))s=codeRules220().sep+s;
+   e.target.value=s;
+   if(s)e.target.dataset.manual='1';else delete e.target.dataset.manual
+  }
+  update()
+ });
+ f.addEventListener('change',update);
+ f.querySelector('[data-more30]').addEventListener('click',update);
+ update()
+}
+async function authorize223(f){
+ const field=f.querySelector('[data-auth223] input');if(field.disabled)return;
+ const uid=state.user.id;
+ if(!field.value)throw Error('Nhập mật khẩu giám đốc để thay đổi mã.');
+ const client=window.supabase.createClient(PROJECT_URL,PUBLIC_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'code-'+crypto.randomUUID()}});
+ try{
+  const log=await client.auth.signInWithPassword({...(state.user.email?{email:state.user.email}:{phone:state.user.phone}),password:field.value});
+  if(log.error||log.data?.user?.id!==uid||state.user?.id!==uid)throw Error('Không xác nhận được mật khẩu giám đốc.')
+ }finally{field.value='';await client.auth.signOut({scope:'local'}).catch(()=>{})}
+}
 
 
 
@@ -270,7 +361,7 @@ function catalog30(){
  const editable=admin&&!['rules','units'].includes(tab);
  return '<div class="table-scroll"><table class="gaiic-table"><thead><tr>'+labels.map(x=>'<th>'+esc(x)+'</th>').join('')+(editable?'<th>Thao tác</th>':'')+'</tr></thead><tbody>'+rows.map(([m,...cells])=>{
  const expandable=m&&tab==='items'&&m.specs?.length;
- const detail=expandable?`<tr data-spec-row218 hidden><td colspan="${cells.length+Number(editable)}"><table class="spec218"><thead><tr><th>Chủng loại</th><th>Đơn vị</th><th>Thương hiệu</th><th>Đơn giá dự kiến</th><th>Ứng dụng</th></tr></thead><tbody>${m.specs.map(v=>`<tr><td>${esc(v.type||specName32(m,v))}</td><td>${esc(v.unit)}</td><td>${esc(v.brand??state.book31.sheets[2].rows[v.id+3]?.[6]??'')}</td><td>${v.price==null?'—':moneyText(v.price)}</td><td>${esc(v.usage)}</td></tr>`).join('')}</tbody></table></td></tr>`:'';
+ const detail=expandable?`<tr data-spec-row218 hidden><td colspan="${cells.length+Number(editable)}"><table class="spec218"><thead><tr><th>Chủng loại</th><th>Đơn vị</th><th>Thương hiệu</th><th>Mã chi tiết</th><th>Đơn giá dự kiến</th><th>Ứng dụng</th></tr></thead><tbody>${m.specs.map(v=>`<tr><td>${esc(v.type||specName32(m,v))}</td><td>${esc(v.unit)}</td><td>${esc(v.brand??state.book31.sheets[2].rows[v.id+3]?.[6]??'')}</td><td><b>${esc(index223().byId[v.id])}</b></td><td>${v.price==null?'—':moneyText(v.price)}</td><td>${esc(v.usage)}</td></tr>`).join('')}</tbody></table></td></tr>`:'';
  return (m?'<tr data-key221="'+esc(searchKey221(m))+'">':'<tr>')+cells.map((c,j)=>'<td>'+(expandable&&(j===1||j===4)?'<button type="button" class="link30" data-action="spec30" aria-expanded="false">'+esc(c)+(j===4?' · '+m.specs.length+' loại':'')+' <span>▸</span></button>':esc(c??'—'))+'</td>').join('')+(m?edit(m):'')+'</tr>'+detail
  }).join('')+'</tbody></table></div>'
  };
@@ -292,7 +383,7 @@ function setSpec30(item,old,f){
   if(!t)continue;
   if(!u||u.split(/\s*\/\s*/).some(x=>!x||x.length>30)||t.includes(' · '))throw Error('Kiểm tra tên quy cách và đơn vị tính.');
   const prev=old?.specs?.find(x=>String(x.id)===row.dataset.spec30);
-  item.specs.push({id:prev?.id||null,type:t,unit:u.split(/\s*\/\s*/).map(unitName32).join(' / '),usage:a,price:c===''?null:Number(c),brand:row.querySelector('select').value})
+  item.specs.push({suffix223:row.querySelector('[data-suffix223]').value,id:prev?.id||null,type:t,unit:u.split(/\s*\/\s*/).map(unitName32).join(' / '),usage:a,price:c===''?null:Number(c),brand:row.querySelector('select').value})
  }
  item.types=item.specs.map(x=>x.type);
  if(!item.types.length||item.types.length!==new Set(item.types).size)throw Error('Cần ít nhất một quy cách, không nhập trùng.');
@@ -302,9 +393,9 @@ function editSpecs30(m){
  const rows=m?.specs||m?.types.map(type=>({type,unit:m.units.join(' / ')}))||[];
  return `<div class="two"><label>Trạng thái<select name="status30">${option(['Đang dùng','Dự phòng','Ngưng dùng'].map(x=>[x,x]),m?.status)}</select></label></div>
  <label>Ghi chú<input name="note30" value="${esc(m?.note)}"></label><label>Mô tả quy cách<input name="hint30" value="${esc(m?.hint)}"></label><b>Quy cách chi tiết</b>
- <div class="spec30"><b>Chủng loại</b><b>Đơn vị</b><b>Ứng dụng</b><b>Đơn giá dự kiến</b><b>Thương hiệu</b></div>
- ${[...rows,{}].map(v=>`<div class="spec30" data-spec30="${v.id||''}"><input aria-label="Chủng loại" value="${esc(v.type)}" maxlength="95"><input list="units32" aria-label="Đơn vị" value="${esc(v.unit)}"><input aria-label="Ứng dụng" value="${esc(v.usage)}"><input aria-label="Đơn giá dự kiến" type="number" min="0" step="any" value="${esc(v.price)}"><select aria-label="Thương hiệu">${option([['',''],...(m?.brands||[]).map(x=>[x,x])],v.brand??state.book31.sheets[2].rows[v.id+3]?.[6])}</select></div>`).join('')}
- <button type="button" data-more30 class="btn small">+ Thêm quy cách</button>`
+ <div class="spec30"><b>Chủng loại</b><b>Đơn vị</b><b>Ứng dụng</b><b>Đơn giá dự kiến</b><b>Thương hiệu</b><b>Mã chi tiết</b></div>
+ ${[...rows,{}].map(v=>`<div class="spec30" data-spec30="${v.id||''}"><input aria-label="Chủng loại" value="${esc(v.type)}" maxlength="95"><input list="units32" aria-label="Đơn vị" value="${esc(v.unit)}"><input aria-label="Ứng dụng" value="${esc(v.usage)}"><input aria-label="Đơn giá dự kiến" type="number" min="0" step="any" value="${esc(v.price)}"><select aria-label="Thương hiệu">${option([['',''],...(m?.brands||[]).map(x=>[x,x])],v.brand??state.book31.sheets[2].rows[v.id+3]?.[6])}</select><span class="detail223"><b data-prefix223></b><input aria-label="Đuôi mã chi tiết" data-suffix223 maxlength="18" placeholder="_BC01" autocomplete="off"></span></div>`).join('')}
+ <button type="button" data-more30 class="btn small">+ Thêm quy cách</button><div data-error223 role="status" style="color:#a32216"></div><label data-auth223 hidden>Mật khẩu giám đốc<input type="password" autocomplete="current-password" disabled></label>`
 }
 function sameRow219(m,old){
  return !!old&&(m===old||(old.no!=null&&String(old.no)===String(m.no)&&m.code===old.code))
@@ -357,7 +448,7 @@ function edit29(code){
  <div data-step="rest"><div class="two"><label>Thương hiệu<textarea name="brands" rows="2">${esc(old?.brands.join('\n'))}</textarea></label><label>Đơn vị tính chuẩn *<input required list="units32" name="units" value="${esc(old?.units.join(' / '))}"></label></div>
  <datalist id="units32">${units32().map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist>
  <p class="muted">Mỗi thương hiệu một dòng. Dùng dấu / để tách các đơn vị.</p>${editSpecs30(old)}</div><p role="alert" style="color:#b32a19"></p><div class="row"><button type="button" class="btn">Hủy</button><button class="btn primary">Lưu</button></div></form>`;
- document.body.append(box);box.onclose=()=>box.remove();box.querySelector('.row button').onclick=()=>box.close();box.querySelector('[data-more30]').onclick=()=>{const x=box.querySelector('[data-spec30]').cloneNode(true);x.dataset.spec30='';x.querySelector('select').value='';for(const f of x.querySelectorAll('input'))f.value='';box.querySelector('[data-more30]').before(x);x.querySelector('input').focus()};setup32(box,old);const check219=monitor219(box,old);box.showModal();
+ document.body.append(box);box.onclose=()=>box.remove();box.querySelector('.row button').onclick=()=>box.close();box.querySelector('[data-more30]').onclick=()=>{const x=box.querySelector('[data-spec30]').cloneNode(true);x.dataset.spec30='';delete x.querySelector('[data-suffix223]').dataset.manual;x.querySelector('select').value='';for(const f of x.querySelectorAll('input'))f.value='';box.querySelector('[data-more30]').before(x);x.querySelector('input').focus()};setup32(box,old);setup223(box,old);const check219=monitor219(box,old);box.showModal();
  for(const b of box.querySelectorAll('[data-label215]'))b.onclick=()=>{
  if(rev!==state.catalogRev){alert('Danh mục đã thay đổi. Hãy mở lại trước khi sửa.');return}
  const sel=box.querySelector('select[name="'+b.dataset.label215+'"]');
@@ -391,8 +482,16 @@ function edit29(code){
    for(const v of item.specs)if(!v.id)v.id=++id;
    if(!old||old.brands.join('\n')!==item.brands.join('\n'))item.brandText=item.brands.join(', ');
    if(!old||old.code!==item.code||old.name!==item.name)item.brandTitle=item.code+' - '+item.name;
-   const workbook={...state.book31,lastSpec32:id,units32:[...new Set([...units32(),...item.units,...item.specs.flatMap(v=>v.unit.split(' / '))])]};
-   button.disabled=true;
+   const codes223={...index223().byId},used=new Map(index223().used);
+   for(const v of old?.specs||[]){used.delete(codes223[v.id]);delete codes223[v.id]}
+   for(const v of item.specs){
+    const detail=prefix223(item.code)+v.suffix223;delete v.suffix223;
+    if(used.has(detail))throw Error('Trùng mã '+detail+' với '+used.get(detail));
+    used.set(detail,v.type);codes223[v.id]=detail
+   }
+   const workbook={...state.book31,codes223,lastSpec32:id,units32:[...new Set([...units32(),...item.units,...item.specs.flatMap(v=>v.unit.split(' / '))])]};
+   if(button.disabled)return;button.disabled=true;await authorize223(f);
+   if(!box.open)return;if(rev!==state.catalogRev)throw Error('Danh mục vừa thay đổi. Mở lại trước khi sửa.');
    const items=old?matIndex.map(m=>sameRow219(m,old)?item:m):[...matIndex,item];
    const {data,error}=await state.sb.from('material_catalog').update({items,workbook,revision:state.catalogRev+1,updated_at:new Date().toISOString()}).eq('id',1).eq('revision',state.catalogRev).select('items,workbook,revision').maybeSingle();
    if(error)throw error;if(!data)throw Error('Danh sách đã được sửa từ nơi khác. Hãy tải lại trang.');
@@ -496,7 +595,7 @@ function matParts(raw=''){
  return {item,base,brand,type:rest.join(' - ')}
 }
 function matLabel(raw){
- const {item}=matParts(raw);return item?esc(item.code+' / '+title215(item.group)+' / '+raw):esc(raw)
+ const {item,type}=matParts(raw);return item?esc(detail223(item,type)+' / '+title215(item.group)+' / '+raw):esc(raw)
 }
 function catChoice(k,label,list,selected='',optional=false){
  const custom=selected&&!list.includes(selected);
@@ -504,7 +603,7 @@ function catChoice(k,label,list,selected='',optional=false){
 }
 function types218(item){return [...new Set([...(item?.specs||[]).map(v=>v.type),...(item?.types||[])].filter(Boolean))]}
 function brands218(item){return [...new Set([...(item?.brands||[]),...(item?.specs||[]).flatMap(v=>String(v.brand||'').split(/[,;|]/).map(s=>s.trim()))].filter(Boolean))]}
-function searchKey221(m){return fold214([m.name,m.code,...types218(m),...brands218(m)].join(' '))}
+function searchKey221(m){return fold214([m.name,m.code,...(m.specs||[]).map(v=>index223().byId[v.id]),...types218(m),...brands218(m)].join(' '))}
 document.addEventListener('input',e=>{
  const el=e.target,q=fold214(el.value);
  if(el.id==='find221'){
@@ -558,8 +657,8 @@ function catFields(raw='',scope=''){
  <div><label>Nhóm vật tư *</label><select required data-mat="group">${option([['','Chọn nhóm vật tư'],...groups.map(g=>[g,title215(g)])],group)}</select></div>
  <div data-wrap="code" ${group?'':'hidden'}><label>Mã / Tên vật tư *</label><input type="search" data-find221 placeholder="Tìm tên, mã hoặc chủng loại" aria-label="Tìm vật tư trong nhóm"><select data-mat="code" required ${group?'':'disabled'}><option value="">Chọn mã vật tư</option>${allowed.map(m=>`<option data-key221="${esc(searchKey221(m))}" data-group="${esc(m.group)}" value="${esc(m.code)}" ${m.group===group?'':'disabled hidden'} ${selected===m.code?'selected':''}>${esc(m.name)} · ${esc(m.code)}</option>`).join('')}${base&&!item?`<option data-group="${esc(group)}" value="legacy" selected>${esc(base)}</option>`:''}</select></div>
  <div ${selected?'':'hidden'} data-wrap="brand">${selected?catChoice('brand','Thương hiệu',brands218(item),brand,true):''}</div>
- <div ${selected?'':'hidden'} data-wrap="type">${selected?catChoice('type','Quy cách / Chủng loại',types218(item),type,!!raw&&!type||item?.code==='GA.VPS01'):''}</div></div>
- <input type="hidden" name="material_name" value="${esc(raw)}"><small class="mat-path">${item?esc(item.code)+' · '+esc(title215(item.cls,'classes')||'')+' · '+esc(title215(item.group))+' · ':''}${esc(raw)}</small></div>`
+ <div ${selected?'':'hidden'} data-wrap="type">${selected?choice223(item,type,!!raw&&!type||item?.code==='GA.VPS01'):''}</div></div>
+ <input type="hidden" name="material_name" value="${esc(raw)}"><small class="mat-path">${item?esc(detail223(item,type))+' · '+esc(title215(item.cls,'classes')||'')+' · '+esc(title215(item.group))+' · ':''}${esc(raw)}</small></div>`
 }
 function groupOptions31(box){
  const group=box.querySelector('[data-mat="group"]').value,sel=box.querySelector('[data-mat="code"]');
@@ -628,7 +727,7 @@ function catSync(el){
  const field=box.querySelector('[name=material_name]'),old=matParts(field.defaultValue);
  if(key==='code'){
   box.querySelector('[data-wrap=brand]').innerHTML=catChoice('brand','Thương hiệu',brands218(item),code==='legacy'?old.brand:'',true);
-  box.querySelector('[data-wrap=type]').innerHTML=catChoice('type','Quy cách / Chủng loại',types218(item),code==='legacy'?old.type:'',code==='legacy'&&!old.type||item?.code==='GA.VPS01')
+  box.querySelector('[data-wrap=type]').innerHTML=choice223(item,code==='legacy'?old.type:'',code==='legacy'&&!old.type||item?.code==='GA.VPS01')
  }
  groupOptions31(box);for(const k of ['brand','type']){
   const show=get(k).value==='__other',x=other(k);x.disabled=x.hidden=!show;x.style.display=show?'block':'none';x.required=show
@@ -637,7 +736,7 @@ function catSync(el){
  const base=item?.name||(code==='legacy'?old.base:'');
  field.value=base?base+(val('type')?' - '+val('type'):'')+(val('brand')?' · '+val('brand'):''):'';
  const spec=item?.specs?.find(v=>v.type===val('type'));
- box.querySelector('.mat-path').textContent=[item?.code,title215(item?.cls,'classes'),title215(item?.group),item?.name,spec?.usage].filter(Boolean).join(' · ');
+ box.querySelector('.mat-path').textContent=[detail223(item,val('type')),title215(item?.cls,'classes'),title215(item?.group),item?.name,spec?.usage].filter(Boolean).join(' · ');
  syncMaterialUnits(field);
  const row=box.closest('.gaiic-proposal-draft');if(row)updateMaterialProposalSummary(row)
 }
@@ -1328,7 +1427,12 @@ html body #app #projectForm .choices30 label{display:flex;gap:7px;align-items:ce
 #projectForm .choices30 b{color:#904408;white-space:nowrap}
 #main .master30 #filter30{width:min(450px,100%);margin:14px 0}
 #main .master30 .gaiic-table :is(td,th){white-space:normal;min-width:105px;line-height:1.4}
-dialog.edit29 .spec30{grid-template-columns:1.8fr 1fr 1.5fr 1fr 1.1fr}
+dialog.edit29 .spec30{grid-template-columns:1.7fr .8fr 1.25fr .95fr 1fr minmax(172px,1.25fr)}
+dialog.edit29 .detail223{display:flex;align-items:center;gap:3px;min-width:0;border-radius:8px;background:#f7f2e8;padding-left:6px;color:#78400e;font-size:13px}
+dialog.edit29 .detail223 input{flex:1;width:0;margin:0}
+dialog.edit29 [data-auth223][hidden]{display:none!important}
+dialog.edit29 [data-suffix223][aria-invalid=true]{outline:2px solid #b42318}
+@media(max-width:900px){dialog.edit29 .spec30{grid-template-columns:1.5fr 1fr minmax(165px,1fr)}dialog.edit29 .spec30:not([data-spec30]){display:none}dialog.edit29 .spec30[data-spec30]{padding:8px 0;border-bottom:1px solid #ddcfba}.edit29 .detail223:before{content:"Mã";font-weight:bold}}
 dialog.edit29 .spec30 select{min-width:0;padding:6px}
 dialog.edit29 input[readonly]{background:#f7f3eb;color:#79400e;font-weight:bold}
 dialog.edit29 [data-code32]{font-size:12px;padding:4px 9px}
@@ -1340,7 +1444,7 @@ dialog.edit29 [data-code32]{font-size:12px;padding:4px 9px}
 #main .master30 .link30{font-weight:bold;color:#8d4409;background:none;border:0;cursor:pointer;white-space:nowrap}
 #main .mat-grid.picker30{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px}
 #main .picker30 select{max-width:100%;width:100%;min-width:0}
-dialog.edit29{width:min(980px,94vw)}
+dialog.edit29{width:min(1190px,96vw)}
 .edit29 .spec30{display:grid;grid-template-columns:2fr 1fr 1.8fr 1fr;gap:5px;margin:6px 0}
 .edit29 .spec30 input{min-width:0;padding:7px}
 @media(max-width:940px){html body #app #projectForm .project-location-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2963,7 +3067,7 @@ function stockMeta214(raw){
  const {item,base,type,brand}=matParts(title);
  const group=item?.group||'Chưa phân nhóm';
  const name=((/^silicom$/i.test(base)?'Silicon':base)+(type?' - '+type:'')).trim();
- return {group,code:item?.code||'',name,brand}
+ return {group,code:detail223(item,type),name,brand}
 }
 function label214(group){
  return title215(group)
@@ -2983,7 +3087,7 @@ function stockFilter214(){
  return `<div class="card filter214">
  <label>Loại vật tư<select data-stock214="kind">${option([['main','Vật tư chính'],['aux','Vật tư phụ']],active.kind||'main')}</select></label>
  ${dropdown('group','Nhóm vật tư',groups.map(g=>[g,label214(g)]),true,'Tất cả nhóm vật tư')}
- ${dropdown('code','Mã vật tư',codes.map(code=>[code,code==='__missing'?'Chưa có mã':code+' · '+(matIndex.find(m=>m.code===code)?.name||'')]),!!active.group,'Tất cả mã trong nhóm')}
+ ${dropdown('code','Mã vật tư',codes.map(code=>[code,code==='__missing'?'Chưa có mã':code+' · '+(scoped.find(m=>m.code===code)?.name||'')]),!!active.group,'Tất cả mã trong nhóm')}
  ${dropdown('name','Tên vật tư',names.map(n=>[n,n]),!!active.code,'Tất cả tên theo mã')}
  <label>Tìm kiếm<input type="search" id="stockSearch214" value="${esc(active.search)}" placeholder="Mã, tên, hãng, công trình…" ></label>
  <button type="button" class="btn small" id="stockClear214">Xóa lọc</button></div>`
