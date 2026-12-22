@@ -1084,3 +1084,10 @@ html body #main #teamsList .work215{display:flex!important;align-items:center;ga
 #teamsList .team>.pick230{width:66%!important;display:flex;align-items:center;gap:5px}
 #teamsList .team>.pick230 label{flex:none;margin:0!important;font-size:12px!important;font-weight:bold;color:#704214;white-space:nowrap}
 #teamsList .team>.pick230 select{flex:1 1 auto;min-width:0;border-color:#c98a4f!important}
+
+/* 2.32 – ô chọn tổ đội dài gần sát chữ 'Tổ đội 1', chữ gợi ý mờ trong ô */
+#teamsList .team>summary{padding-right:calc(100% - 92px)!important;white-space:nowrap}
+#teamsList .team>.pick230{width:calc(100% - 92px)!important}
+#teamsList .team>.pick230 select:invalid,#teamsList .team>.pick230 select:has(option[value='']:checked){color:#a3958a!important}
+#teamsList .team>.pick230 select option{color:#33271f}
+#teamsList .team[open]>summary b{overflow:hidden;text-overflow:ellipsis;max-width:82px}
