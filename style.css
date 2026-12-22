@@ -1058,3 +1058,29 @@ html body #main #reportForm .day215 :is(input,select){padding:3px 6px!important;
 .info26.line230 .zalo{background:#0068ff;color:#fff;border-radius:6px;padding:1px 8px;font-size:12px;text-decoration:none}
 .info26.line230 .mail{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .info26.line230 .btn{flex:none;margin-left:auto}
+
+/* 2.31 – ô thời tiết chỉ đọc (dữ liệu thật) */
+#reportForm input.lock230{background:#efe9e2!important;color:#5d4a3a!important;border-style:dashed!important;pointer-events:none}
+
+/* 2.31 – Tổ đội: ô chọn tổ đội cùng dòng tiêu đề (cuối dòng); dấu + sau ô nội dung; ô nội dung sát số thứ tự */
+#teamsList .team>summary{display:flex;align-items:center;min-height:38px;padding-right:58%;box-sizing:border-box}
+#teamsList .team>.pick230{margin:-38px 0 4px auto;width:56%;position:relative;z-index:2}
+#teamsList .team:not([open])>.pick230{display:none}
+#teamsList .team>.pick230 select{width:100%!important;height:36px!important;min-height:36px!important;margin:0!important;padding:3px 8px!important;font-size:13px!important}
+html body #main #teamsList .work215{grid-template-columns:14px minmax(0,1fr) auto auto!important;gap:3px!important;margin:4px 0!important}
+#teamsList .work215>b{text-align:right;font-size:13px}
+#teamsList .work215>i{display:none}
+#teamsList .works215 .work215:not(:last-child) [data-add215]{visibility:hidden}
+#main #teamsList [data-add215]{width:36px!important;height:36px;padding:0!important;font-size:20px!important;font-weight:bold;line-height:1}
+#main #teamsList [data-remove215]{width:30px!important;height:36px;padding:0!important}
+html body #main #teamsList .work215{display:flex!important;align-items:center;gap:4px!important}
+#teamsList .work215>b{flex:0 0 16px}
+#teamsList .work215>textarea{flex:1 1 auto;min-width:0}
+#teamsList .works215 .work215:not(:last-child) [data-add215]{display:none!important}
+#teamsList .work215>button{flex:none}
+
+/* 2.31 – nhãn 'Chọn tổ đội *' cùng dòng, ngay trước ô chọn */
+#teamsList .team>summary{padding-right:68%!important}
+#teamsList .team>.pick230{width:66%!important;display:flex;align-items:center;gap:5px}
+#teamsList .team>.pick230 label{flex:none;margin:0!important;font-size:12px!important;font-weight:bold;color:#704214;white-space:nowrap}
+#teamsList .team>.pick230 select{flex:1 1 auto;min-width:0;border-color:#c98a4f!important}
