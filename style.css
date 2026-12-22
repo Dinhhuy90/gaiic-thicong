@@ -386,6 +386,16 @@ details.card.gaiic-collapse form{margin-top:8px}
 .sample-share-person input[type=checkbox]{width:18px;height:18px;min-width:18px;margin:0;accent-color:#994A07}
 .sample-share-person b{color:#994A07;white-space:nowrap}
 @media(max-width:850px){.sample-drawing-entry{grid-template-columns:1fr}}
+/* 2.29 – ba ô Bản Vẽ Mẫu thẳng hàng, không đè nhau */
+.sample-drawing-entry{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.sample-drawing-entry>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sample-drawing-entry label{margin:0;min-height:20px}
+.sample-drawing-entry :is(input[type=text],input:not([type]),input[type=url],input[type=file]){width:100%;max-width:100%;min-width:0;height:44px;min-height:44px;margin:0;box-sizing:border-box}
+.sample-drawing-entry input[type=file]{padding:8px;line-height:26px}
+.sample-drawing-entry .picked24{max-height:180px;overflow-y:auto;border:1px solid #eadfd2;border-radius:8px;padding:6px 8px;background:#fffaf5}
+.sample-drawing-entry .picked24 .row{display:flex;align-items:center;gap:8px}
+#sampleDrawingForm>.muted{margin:10px 0}
+@media(max-width:850px){.sample-drawing-entry{grid-template-columns:1fr}}
 
 /* GAII.C v1.3.17 – thông báo Update Mới màu xanh dưới việc được giao và trong từng công trình */
 .staff-upload-updates{margin:13px 0 17px;padding:12px 12px 7px;border:1px solid #a7d9ba;border-radius:12px;background:#eefbf2}
