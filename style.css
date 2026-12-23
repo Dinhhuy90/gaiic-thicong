@@ -1117,3 +1117,12 @@ html body #main #teamsList .work215{display:flex!important;align-items:center;ga
 .rev230-warn{border-left:4px solid #c00;color:#900}
 @media(max-width:700px){.rev230-form .rev230-grid{grid-template-columns:1fr 1fr}}
 .report236 table th,.report236 table td{vertical-align:top}.report236 tr.first236 td{border-top:2px solid #d2b48c}.report236 .act236{min-width:120px}.report236 .act236 .btn{margin:0 4px 4px 0}.report236 .extra236{margin-top:4px;color:#704214}.report236 .gaiic-report-note-box textarea{width:100%;min-width:200px}
+.report236 table{border-collapse:collapse;width:100%}.report236 table th,.report236 table td{border:1px solid #d2b48c!important;padding:6px 8px}.report236 table th{background:#e8d4bd;color:#5a3510;text-align:center}.report236 td.d236{text-align:center}.report236 .act236{text-align:center}
+
+#main .report236 table td{text-align:left!important}#main .report236 table td.d236,#main .report236 table td.act236{text-align:center!important}
+
+.sum236{margin-right:auto;color:#704214;font-weight:600}.report236 .nv236{white-space:nowrap}.report236 .nv236 small{font-size:11px;color:#8a6a4a}.report236 .actone236+.actone236{border-top:1px dashed #d2b48c;margin-top:6px;padding-top:6px}
+
+#main .report236 table td,#main .report236 table th{vertical-align:middle!important;text-align:center!important}#main .report236 table td.w236{text-align:left!important}.report236 .actline236{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.report236 .actline236 .btn{margin:0}.report236 .hm236{font-size:12px;color:#8a6a4a}.report236 .ok236{font-size:12px;color:#15803d;font-weight:600}.report236 .sl236{color:#b08a64}.report236 .note236{margin-top:6px;text-align:left}
+
+.sum236 .mlink236{margin-left:12px;color:#964B00;font-weight:700;text-decoration:underline}
