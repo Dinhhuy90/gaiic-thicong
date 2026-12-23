@@ -1165,3 +1165,9 @@ html body #main #teamsList .work215{display:flex!important;align-items:center;ga
 #main .report236 .note236 textarea{min-width:180px;height:48px}
 #main .report236 .note236 form{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 #main .report236 .note236 textarea{flex:1 1 100%}
+
+/* 2.45 */
+#main .report236 td.d236 .btn{display:block!important;margin:2px auto!important}
+#main .report236 table td.g236,#main .report236 table th.g236{min-width:230px!important}
+#main .report236 .btns236{display:inline-flex;flex-direction:column;gap:3px;align-items:stretch}
+#main .report236 .btns236 .btn,#main .report236 .btns236 .ok236{text-align:center}
