@@ -1091,3 +1091,28 @@ html body #main #teamsList .work215{display:flex!important;align-items:center;ga
 #teamsList .team>.pick230 select:invalid,#teamsList .team>.pick230 select:has(option[value='']:checked){color:#a3958a!important}
 #teamsList .team>.pick230 select option{color:#33271f}
 #teamsList .team[open]>summary b{overflow:hidden;text-overflow:ellipsis;max-width:82px}
+
+/* 2.33 Doanh thu theo năm */
+.rev230-total{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.rev230-total div{display:flex;flex-direction:column}
+.rev230-total small{color:#8a6a4a;font-size:12px}
+.rev230-total b{font-size:20px;color:#704214}
+.rev230-total div:first-child b{color:#964B00;font-size:24px}
+.rev230-total .btn{margin-left:auto}
+.rev230-years{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.rev230-years button{border:1px solid #D2B48C;background:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;min-width:120px}
+.rev230-years button b{font-size:17px;color:#c00}
+.rev230-years button span{font-size:12px;color:#704214}
+.rev230-years button.on{background:#964B00;border-color:#964B00}
+.rev230-years button.on b,.rev230-years button.on span{color:#fff}
+.rev230-year{max-width:520px}
+.rev230-year h3{color:#c00;text-align:center;margin:0 0 8px;font-size:22px}
+.rev230-table{width:100%;border-collapse:collapse;margin-bottom:10px}
+.rev230-table th,.rev230-table td{border:1px solid #f0a040;padding:6px 10px;text-align:center;font-weight:600}
+.rev230-table th{background:#fbe3d2;font-weight:600}
+.rev230-table tr.t td{background:#fbe3d2}
+.rev230-form .rev230-grid{display:grid;grid-template-columns:90px repeat(4,1fr);gap:8px 12px}
+.rev230-form label{display:flex;flex-direction:column;font-size:12px;color:#704214;gap:4px}
+.rev230-actions{display:flex;gap:8px;margin-top:10px}
+.rev230-warn{border-left:4px solid #c00;color:#900}
+@media(max-width:700px){.rev230-form .rev230-grid{grid-template-columns:1fr 1fr}}
