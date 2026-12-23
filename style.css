@@ -1130,3 +1130,5 @@ html body #main #teamsList .work215{display:flex!important;align-items:center;ga
 #main .report236 table th,#main .report236 table td{white-space:nowrap;width:1%}#main .report236 table td.w236,#main .report236 table th.w236{white-space:pre-line;width:auto;min-width:260px}.web-list-control select{height:30px!important;min-height:0!important;padding:0 8px!important;box-sizing:border-box}.web-list-control .btn,.web-list-control .tool225{height:30px!important;min-height:0!important;padding-top:0!important;padding-bottom:0!important;display:inline-flex;align-items:center;box-sizing:border-box}
 
 #main .report236 table{table-layout:auto!important}#main .report236 table td.w236,#main .report236 table th.w236{width:100%!important}#main .report236 table th,#main .report236 table td:not(.w236){white-space:nowrap!important}
+
+.web-list-control.rep236{justify-content:flex-start!important;flex-wrap:wrap;gap:8px}.web-list-control.rep236 .sum236{margin-right:0;color:inherit;font-weight:400}.sum236 .team236{margin-left:10px;font-weight:400}.sum236 .team236 select{height:30px;padding:0 8px;margin-left:4px}
