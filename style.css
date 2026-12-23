@@ -1134,3 +1134,24 @@ html body #main #teamsList .work215{display:flex!important;align-items:center;ga
 .web-list-control.rep236{justify-content:flex-start!important;flex-wrap:wrap;gap:8px}.web-list-control.rep236 .sum236{margin-right:0;color:inherit;font-weight:400}.sum236 .team236{margin-left:10px;font-weight:400}.sum236 .team236 select{height:30px;padding:0 8px;margin-left:4px}
 
 .off236{display:flex!important;align-items:center;gap:8px;font-weight:700;color:#b91c1c;margin:8px 0}.off236 input{width:18px;height:18px}
+
+/* 2.43 bảng báo cáo vừa 1 trang */
+#main .report236{overflow-x:hidden!important}
+#main .report236 table{width:100%!important;min-width:0!important;table-layout:auto!important;font-size:13px}
+#main .report236 table th,#main .report236 table td{padding:4px 6px!important;font-size:13px}
+#main .report236 table td.w236,#main .report236 table th.w236{width:40%!important;min-width:160px!important;white-space:pre-line!important}
+#main .report236 table td.g236,#main .report236 table th.g236{width:auto!important;min-width:90px;white-space:pre-line!important;text-align:left!important}
+#main .report236 table th.g236{text-align:center!important}
+#main .report236 .actline236{gap:4px}
+#main .report236 .actline236 .btn{font-size:11px;padding:2px 6px;min-height:0;height:auto}
+#main .report236 .nv236{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;margin-right:4px}
+#main .report236 .nv236 .gaiic-report-meta-link{font-size:12px}
+#main .report236 .hm236{font-size:10px}
+#main .report236 .ok236{font-size:11px}
+#main .report236 .gaiic-report-photo-button,#main .report236 td .btn{font-size:11px}
+.web-list-control.rep236{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:8px;white-space:nowrap}
+.web-list-control.rep236 .sum236{margin-right:auto!important;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.web-list-control.rep236 .sum236 .team236{margin-left:0}
+.web-list-control.rep236 .sum236 .team236 select{width:auto!important;min-width:130px;height:30px}
+.web-list-control.rep236 .sum236 .mlink236{margin-left:0}
+#main .report236 table td.w236,#main .report236 table th.w236{width:30%!important}#main .report236 table td.g236,#main .report236 table th.g236{width:18%!important}
