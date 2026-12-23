@@ -1116,3 +1116,4 @@ html body #main #teamsList .work215{display:flex!important;align-items:center;ga
 .rev230-actions{display:flex;gap:8px;margin-top:10px}
 .rev230-warn{border-left:4px solid #c00;color:#900}
 @media(max-width:700px){.rev230-form .rev230-grid{grid-template-columns:1fr 1fr}}
+.report236 table th,.report236 table td{vertical-align:top}.report236 tr.first236 td{border-top:2px solid #d2b48c}.report236 .act236{min-width:120px}.report236 .act236 .btn{margin:0 4px 4px 0}.report236 .extra236{margin-top:4px;color:#704214}.report236 .gaiic-report-note-box textarea{width:100%;min-width:200px}
