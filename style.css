@@ -1177,3 +1177,5 @@ html body #main #teamsList .work215{display:flex!important;align-items:center;ga
 .director-side .director-group summary{background:#8a450e}
 .director-side .director-submenu{background:#b9875f;border-radius:9px;margin-top:4px;padding:3px}
 .director-side .director-submenu button:hover,.director-side .director-submenu button.active{background:#ffffff30}
+
+@media(max-width:640px){#documentUploadForm .doc-row236{grid-template-columns:1fr!important}}
