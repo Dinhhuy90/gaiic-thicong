@@ -1186,3 +1186,7 @@ html body #main #reportForm .day236>div{min-width:0}
 html body #main #reportForm .day236 label{margin:4px 0 3px;font-size:12px}
 html body #main #reportForm .day236 :is(input:not([type=checkbox]),select){width:100%!important;min-width:0!important;max-width:100%;height:39px;box-sizing:border-box;margin:0!important;padding:3px 6px!important;font-size:13px!important}
 html body #main #reportForm .day236 .off236{font-size:13px!important;white-space:normal}
+
+/* 2.52 A6: chu co nen mau cao 2 lan co chu, tru Trang chu */
+.director-desktop:not(:has(.director-home.active)) #main :is(button,.btn):not(.link30):not([data-phone215]){min-height:2em!important;padding-top:.4em!important;padding-bottom:.4em!important;line-height:1.2!important;box-sizing:border-box}
+.director-desktop:not(:has(.director-home.active)) #main :is(thead th,tfoot td){height:2em;box-sizing:border-box}
