@@ -1171,3 +1171,9 @@ html body #main #teamsList .work215{display:flex!important;align-items:center;ga
 #main .report236 table td.g236,#main .report236 table th.g236{min-width:230px!important}
 #main .report236 .btns236{display:inline-flex;flex-direction:column;gap:3px;align-items:stretch}
 #main .report236 .btns236 .btn,#main .report236 .btns236 .ok236{text-align:center}
+
+/* 2.46 logo ve trang chu; menu dam nhat o muc lon, nhat dan muc con */
+.director-side .director-logo{cursor:pointer;background:#704214!important;border-radius:12px}
+.director-side .director-group summary{background:#8a450e}
+.director-side .director-submenu{background:#b9875f;border-radius:9px;margin-top:4px;padding:3px}
+.director-side .director-submenu button:hover,.director-side .director-submenu button.active{background:#ffffff30}

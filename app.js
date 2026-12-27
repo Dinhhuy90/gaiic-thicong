@@ -506,7 +506,7 @@ function setSpec30(item,old,f){
 }
 function editSpecs30(m){
  const rows=m?.specs||m?.types.map(type=>({type,unit:m.units.join(' / ')}))||[];
- return `<div class="two"><label>Trạng thái<select name="status30">${option(['Đang dùng','Dự phòng','Ngưng dùng'].map(x=>[x,x]),m?.status)}</select></label></div>
+ return `<div class="two" hidden><label>Trạng thái<select name="status30">${option(['Đang dùng','Dự phòng','Ngưng dùng'].map(x=>[x,x]),m?.status)}</select></label></div>
  <label>Ghi chú<input name="note30" value="${esc(m?.note)}"></label><label>Mô tả quy cách<input name="hint30" value="${esc(m?.hint)}"></label><b>Quy cách chi tiết</b>
  <div class="spec30"><b>Chủng loại</b><b>Đơn vị</b><b>Ứng dụng</b><b>Đơn giá dự kiến</b><b>Thương hiệu</b><b>Mã chi tiết</b></div>
  ${[...rows,{}].map(v=>`<div class="spec30" data-spec30="${v.id||''}"><input aria-label="Chủng loại" value="${esc(v.type)}" maxlength="95"><input list="units32" aria-label="Đơn vị" value="${esc(v.unit)}"><input aria-label="Ứng dụng" value="${esc(v.usage)}"><input aria-label="Đơn giá dự kiến" type="number" min="0" step="any" value="${esc(v.price)}"><select aria-label="Thương hiệu">${option([['',''],...(m?.brands||[]).map(x=>[x,x])],v.brand??state.book31.sheets[2].rows[v.id+3]?.[6])}</select><span class="detail223"><b data-prefix223></b><input aria-label="Đuôi mã chi tiết" data-suffix223 maxlength="18" placeholder="_BC01" autocomplete="off"></span></div>`).join('')}
@@ -551,19 +551,38 @@ function monitor219(box,old){
  f.addEventListener('input',()=>check(false));f.addEventListener('change',()=>check(false));
  return check
 }
+function simple236x(box){
+ const f=box.querySelector('form'),g=k=>f.elements.namedItem(k),row=f.querySelector('[data-spec30]'),[t,u,,c]=row.querySelectorAll('input'),grp=g('group'),cls=g('cls'),VP='Vật tư phụ (VP)';
+ const sync=()=>{const ty=f.querySelector('[data-type236]').value.trim();t.value=ty||'Tiêu chuẩn';u.value=g('units').value.trim();c.value=f.querySelector('[data-price236]').value};
+ const lock=()=>{const aux=cls.value==='Vật tư phụ';for(const o of grp.options){if(!o.value)continue;o.hidden=aux?o.value!==VP:(cls.value&&o.value===VP)}if(aux)grp.value=VP};
+ f.addEventListener('input',e=>{if(!row.contains(e.target))sync()});f.addEventListener('change',()=>{lock();sync()});
+ f.addEventListener('submit',sync,true);lock();sync()
+}
 function edit29(code,pending=null){
  if(state.profile.role!=='director')return;
  const old=matIndex.find(x=>x.code===code),box=document.createElement('dialog');box.className='edit29';let rev=state.catalogRev;
- const fields=[['code','Mã vật tư'],['name','Tên vật tư'],['group','Nhóm vật tư'],['brands','Thương hiệu'],['units','Đơn vị tính chuẩn']];
- box.innerHTML=`<form><h2>${old?'Sửa':'Thêm'} vật tư</h2>
+ const fields=[['code','Mã vật tư'],['name','Tên vật tư'],['group','Nhóm vật tư'],['brands','Thương hiệu'],['units','Đơn vị']];
+ const simple236=!old;
+ if(!old)box.style.width='min(780px,96vw)';
+ box.innerHTML=simple236?`<form class="simple236"><h2>${pending?'Đặt mã':'Thêm'} vật tư</h2>
+ <div class="two r236" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end"><label>Mã vật tư <small>(tự nhảy)</small><span style="display:flex;gap:5px"><input name="code" required readonly value="" style="flex:1;min-width:0" maxlength="24"><button type="button" data-code32 class="btn small">Sửa</button></span></label>
+ <label>Phân loại * <button class="btn small" type="button" data-label215="cls">Sửa phân loại</button><select name="cls" required>${option([['','Chọn phân loại'],...classes215.map(x=>[x,title215(x,'classes')])],'')}</select></label>
+ <label>Nhóm vật tư * <button class="btn small" type="button" data-label215="group">Sửa nhóm</button><select name="group" required>${option([['','Chọn nhóm vật tư'],...groups215().map(g=>[g,title215(g)])],'')}</select></label></div><span data-step="class" hidden></span>
+ <div data-step="name" class="two r236" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end"><label>Tên vật tư *<input name="name" required value="" maxlength="80"></label><label>Chủng loại<input data-type236 maxlength="95"></label><label>Đơn vị *<input required list="units32" name="units" value=""></label></div>
+ <div data-step="rest"><div class="two r236 r236b" style="display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:12px;align-items:end"><label>Mô tả<input name="hint30" value=""></label><label>Đơn giá<input data-price236 type="number" min="0" step="any"></label></div>
+ <datalist id="units32">${units32().map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist>
+ <div hidden><textarea name="brands"></textarea><select name="status30">${option([['Đang dùng','Đang dùng']],'Đang dùng')}</select><input name="note30" value="">
+ <div class="spec30" data-spec30=""><input aria-label="Chủng loại" maxlength="95"><input list="units32" aria-label="Đơn vị"><input aria-label="Ứng dụng"><input aria-label="Đơn giá dự kiến" type="number" min="0" step="any"><select aria-label="Thương hiệu"><option value=""></option></select><span class="detail223"><b data-prefix223></b><input aria-label="Đuôi mã chi tiết" data-suffix223 maxlength="18" autocomplete="off"></span></div>
+ <button type="button" data-more30></button><div data-error223></div><label data-auth223 hidden><input type="password" disabled></label></div></div>
+ <p role="alert" style="color:#b32a19"></p><div class="row"><button type="button" class="btn">Hủy</button><button class="btn primary">Lưu</button></div></form>`:`<form><h2>${old?'Sửa':'Thêm'} vật tư</h2>
  <div class="two"><label>Nhóm vật tư * <button class="btn small" type="button" data-label215="group">Sửa nhóm</button><select name="group" required>${option([['','Chọn nhóm vật tư'],...groups215().map(g=>[g,title215(g)])],old?.group)}</select></label>
  <label data-step="class">Phân loại * <button class="btn small" type="button" data-label215="cls">Sửa phân loại</button><select name="cls" required>${option([['','Chọn phân loại'],...classes215.map(x=>[x,title215(x,'classes')])],old?.cls)}</select></label></div>
  <div data-step="name" class="two"><label>Tên vật tư *<input name="name" required value="${esc(old?.name)}" maxlength="80"></label>
  <label>Mã vật tư *<span style="display:flex;gap:5px"><input name="code" required readonly value="${esc(old?.code)}" style="flex:1;min-width:0" maxlength="24"><button type="button" data-code32 class="btn small">Sửa</button></span></label></div>
- <div data-step="rest"><div class="two"><label>Thương hiệu<textarea name="brands" rows="2">${esc(old?.brands.join('\n'))}</textarea></label><label>Đơn vị tính chuẩn *<input required list="units32" name="units" value="${esc(old?.units.join(' / '))}"></label></div>
+ <div data-step="rest"><div class="two"><label>Thương hiệu<textarea name="brands" rows="2">${esc(old?.brands.join('\n'))}</textarea></label><label>Đơn vị *<input required list="units32" name="units" value="${esc(old?.units.join(' / '))}"></label></div>
  <datalist id="units32">${units32().map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist>
  <p class="muted">Mỗi thương hiệu một dòng. Dùng dấu / để tách các đơn vị.</p>${editSpecs30(old)}</div><p role="alert" style="color:#b32a19"></p><div class="row"><button type="button" class="btn">Hủy</button><button class="btn primary">Lưu</button></div></form>`;
- document.body.append(box);box.onclose=()=>box.remove();box.querySelector('.row button').onclick=()=>box.close();box.querySelector('[data-more30]').onclick=()=>{const x=box.querySelector('[data-spec30]').cloneNode(true);x.dataset.spec30='';delete x.querySelector('[data-suffix223]').dataset.manual;x.querySelector('select').value='';for(const f of x.querySelectorAll('input'))f.value='';box.querySelector('[data-more30]').before(x);x.querySelector('input').focus()};setup32(box,old);setup223(box,old);const check219=monitor219(box,old);if(pending){
+ document.body.append(box);box.onclose=()=>box.remove();box.querySelector('.row button').onclick=()=>box.close();box.querySelector('[data-more30]').onclick=()=>{const x=box.querySelector('[data-spec30]').cloneNode(true);x.dataset.spec30='';delete x.querySelector('[data-suffix223]').dataset.manual;x.querySelector('select').value='';for(const f of x.querySelectorAll('input'))f.value='';box.querySelector('[data-more30]').before(x);x.querySelector('input').focus()};setup32(box,old);setup223(box,old);const check219=monitor219(box,old);if(simple236)simple236x(box);if(pending){
  const f=box.querySelector('form'),set=(n,v)=>{f.elements.namedItem(n).value=v};
  set('group',pending.kind==='aux'?'Vật tư phụ (VP)':pending.group);set('cls',pending.kind==='aux'?'Vật tư phụ':'Vật tư chính');set('name',pending.name);set('units',pending.unit);
  f.elements.namedItem('name').dispatchEvent(new Event('input',{bubbles:true}));
@@ -1310,7 +1329,7 @@ function shell(){if(state.manager){
  const aside=sections.map((sec,i)=>`<details class="director-group" open><summary><span class="director-group-icon">${i+1}</span>${esc(sec.label)} <span class="director-chevron">⌄</span></summary><div class="director-submenu">${sec.items.map(([v,t])=>`<button type="button" data-go="${v}" class="${state.view===v?'active':''}">• &nbsp;${esc(t)}</button>`).join('')}</div></details>`).join('');
  const date=new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
  return `<div class="desktop director-desktop">
- <aside class="side director-side"><div class="director-logo"><div class="director-primary-emblem"><img src="logo.svg?v=1.3.50" alt="Logo GAII.C"></div><div><strong>GAII.C</strong><small>QUẢN LÝ DỰ ÁN NỘI BỘ</small></div></div><div class="director-side-heading">BẢNG ĐIỀU KHIỂN</div><button class="director-home ${state.view==='home'?'active':''}" data-go="home">⌂ &nbsp; Trang chủ</button><div class="director-side-heading">DANH MỤC CHỨC NĂNG</div>${aside}<a class="director-app-link" href="nhan-vien.html?v=2.45" target="_blank" rel="noopener noreferrer">📱 Nhân viên ↗</a><button type="button" data-action="signout" class="director-signout">Đăng xuất ⇥</button><div class="director-side-footer"><small>Phiên Bản 2.45</small></div></aside>
+ <aside class="side director-side"><div class="director-logo"><div class="director-primary-emblem"><img src="logo.svg?v=1.3.50" alt="Logo GAII.C"></div><div><strong>GAII.C</strong><small>QUẢN LÝ DỰ ÁN NỘI BỘ</small></div></div><div class="director-side-heading">BẢNG ĐIỀU KHIỂN</div><button class="director-home ${state.view==='home'?'active':''}" data-go="home">⌂ &nbsp; Trang chủ</button><div class="director-side-heading">DANH MỤC CHỨC NĂNG</div>${aside}<a class="director-app-link" href="nhan-vien.html?v=2.46" target="_blank" rel="noopener noreferrer">📱 Nhân viên ↗</a><button type="button" data-action="signout" class="director-signout">Đăng xuất ⇥</button><div class="director-side-footer"><small>Phiên Bản 2.45</small></div></aside>
  <div class="director-main"><header class="director-topbar"><div><small>HỆ THỐNG QUẢN LÝ DỰ ÁN NỘI BỘ</small><h2 aria-label="Đường dẫn" style="white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:clamp(15px,1.6vw,22px)">${pagePath.filter(Boolean).map((t,i)=>`<button type="button" class="crumb28" data-action="path28" data-dest="${esc(i===0&&sections.some(sec=>sec.label===t)?'group':state.view==='manager-detail'?['group','projects','detail','current'][i]:'current')}">${esc(t)}</button>`).join(' <span style="color:#a9784b" aria-hidden="true">&gt;</span> ')}</h2><div hidden id="projectLinks28">${(sections.find(sec=>sec.label===pagePath[0])?.items||[]).map(([id,t])=>`<button type="button" data-go="${esc(id)}">${esc(t)}</button>`).join('')}</div></div><div class="director-topright"><span class="director-online">● Đã kết nối dữ liệu</span><span>${date}</span><span class="director-user-initial">${esc((state.profile.full_name||'G').trim().slice(0,1).toUpperCase())}</span><button data-go="profile" class="director-user">${esc(state.profile.full_name||'Giám đốc')} ⌄</button><button class="director-exit" data-action="signout" title="Đăng xuất">➜</button></div></header><nav class="desknav director-mobile-nav">${[['home','Trang chủ'],['tasks','Công việc'],['materials','Kho vật tư'],['projects','Dự án'],['profiles','Nhân viên']].map(([v,t])=>`<button data-go="${v}">${t}</button>`).join('')}</nav><main class="workspace" id="main"></main></div></div>`
 }
 
@@ -1702,6 +1721,7 @@ html body #app #main .red29[aria-pressed=true]{background:#b24b31!important;colo
 #main .batches29 .lot29{padding:10px;border-top:1px solid #e4dbd4;overflow:auto}
 #main .cat29 summary{background:#fff7e9;padding:12px;color:#141414;font:bold 16px Arial}
 #main .cat29 td{white-space:normal;vertical-align:top}
+dialog.edit29:has(.simple236){width:min(760px,96vw)}dialog.edit29 .r236{grid-template-columns:1fr 1fr 1fr!important;display:grid;gap:12px}dialog.edit29 .r236b{grid-template-columns:1fr 170px!important}dialog.edit29 .r236 small{font-weight:400;color:#964B00}
 .edit29{width:min(530px,94vw);border:1px solid #ecd7bd;border-radius:12px;padding:20px;max-height:90vh;overflow:auto}
 .edit29::backdrop{background:#23130780}
 .edit29 textarea{min-height:54px}
@@ -4544,7 +4564,7 @@ case 'staffProfileEditForm':{
  $('overlay')?.remove();message('Đã cập nhật họ tên và số điện thoại; App nhân viên sẽ nhận dữ liệu mới.');await refresh();return;
 }
 default:return;}message('Đã lưu và đồng bộ với máy chủ');await refresh()}catch(e){err(e)}finally{setBusy(false)}}
-async function onClick(e){let b=e.target.closest('button');if(!b)return;if(b.dataset.go){
+async function onClick(e){if(e.target.closest('.director-logo')){const h=document.querySelector('.director-home');if(h){h.click();return}}let b=e.target.closest('button');if(!b)return;if(b.dataset.go){
   if(state.manager&&['materials','materials-stock-manager'].includes(b.dataset.go)&&!b.dataset.project&&!b.dataset.focus&&b.dataset.go!==state.view){
    state.matAll=false;state.matProjects=[];state.quoteFilter='all';state.stock214=null
   }
@@ -4915,7 +4935,7 @@ if(e.target.name==='unit'){const field=e.target.closest('form')?.querySelector('
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollTaskSignals().catch(()=>{});pollStaffUploadUpdates().catch(()=>{})}});
 // Auto-update: check the published release when launching or returning to the app.
 // Do not interrupt a user actively typing in a form; update on next foreground visit.
-const GAIIC_APP_VERSION='2.45';
+const GAIIC_APP_VERSION='2.46';
 let gaiicDeferredUpdate=null;
 async function checkGaiicAppVersion(){
  if(document.hidden || !navigator.onLine)return;
