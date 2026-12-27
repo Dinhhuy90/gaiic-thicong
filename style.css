@@ -1202,3 +1202,7 @@ html body #main #reportForm .day236 .off236{font-size:13px!important;white-space
 html body #main .report218 :is(th,td).n236{min-width:0!important;width:56px!important;max-width:64px!important;text-align:center!important;padding-left:4px!important;padding-right:4px!important}
 html body #main .report218 :is(th,td).w236{min-width:260px!important;width:auto}
 html body #main .report218 thead th.n236{white-space:normal!important;line-height:1.2!important;overflow:visible!important;text-overflow:clip!important;word-break:normal!important}
+/* 2.61 cộng tác viên */
+.ctvbox261{margin:8px 0}.ctvbox261>summary{cursor:pointer;font-size:13px;font-weight:600;color:#7a3e05;padding:4px 0;list-style:none}.ctvbox261>summary::before{content:"▸ ";font-size:11px}.ctvbox261[open]>summary::before{content:"▾ "}
+.ctv261{border:1px solid #e6d8c8;border-radius:10px;padding:8px;margin:6px 0;background:#fffdf8}.ctv261 label{margin-top:6px}
+.btn.on261{background:#994A07!important;color:#fff!important;border-color:#994A07!important}
