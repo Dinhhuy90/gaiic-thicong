@@ -256,7 +256,7 @@ function detail223(item,type){
  return spec&&index223().byId[spec.id]||item?.code||''
 }
 function choice223(item,selected,optional){
- const html=catChoice('type','Quy cách / Chủng loại',types218(item),selected,optional);
+ const html=catChoice('type','Chủng loại',types218(item),selected,optional);
  if(!item?.specs?.length)return html;
  return html.replace(/(<option [^>]*>)([^<]*)(<\/option>)/g,(all,tag,label,end)=>{
   const spec=item.specs.find(v=>esc(v.type)===label),code=spec&&index223().byId[spec.id];
@@ -782,7 +782,7 @@ function catChoice(k,label,list,selected='',optional=false){
  const custom=selected&&!list.includes(selected);
  return `<div><label>${label}${optional?'':' *'}</label><select data-mat="${k}" ${optional?'':'required'}>${option([['','Chọn '+label.toLowerCase()],...list.map(v=>[v,v]),['__other','Khác']],custom?'__other':selected)}</select><input data-other="${k}" maxlength="80" placeholder="Nhập ${label.toLowerCase()}" value="${custom?esc(selected):''}" ${custom?'required':'hidden disabled style="display:none"'}></div>`
 }
-function types218(item){return [...new Set([...(item?.specs||[]).map(v=>v.type),...(item?.types||[])].filter(Boolean))]}
+function types218(item){const sp=(item?.specs||[]).map(v=>v.type).filter(Boolean);return [...new Set(sp.length?sp:(item?.types||[]).filter(Boolean))]}
 function brands218(item){return [...new Set([...(item?.brands||[]),...(item?.specs||[]).flatMap(v=>String(v.brand||'').split(/[,;|]/).map(s=>s.trim()))].filter(Boolean))]}
 function searchKey221(m){return fold214([m.name,m.code,...(m.specs||[]).map(v=>index223().byId[v.id]),...types218(m),...brands218(m)].join(' '))}
 document.addEventListener('input',e=>{
@@ -839,11 +839,12 @@ function catFields(raw='',scope=''){
  const allowed=matIndex.filter(m=>m===item||!['Ngưng dùng','Ngừng dùng'].includes(m.status)&&(!scope||scope===((m.cls?m.cls!=='Vật tư chính':m.group==='Vật tư phụ (VP)')?'aux':'main')));
  const mobile=!!scope;
  const selected=item?.code||(base?'legacy':'');
- const group=item?.group||(base?'Đã ghi trên phiếu':''),groups=[...new Set([...groups215(),...allowed.map(m=>m.group)])].filter(g=>allowed.some(m=>m.group===g));
+ let group=item?.group||(base?'Đã ghi trên phiếu':'');const groups=[...new Set([...groups215(),...allowed.map(m=>m.group)])].filter(g=>allowed.some(m=>m.group===g));
  if(scope)for(const g of groups215())if((g==='Vật tư phụ (VP)')===(scope==='aux')&&!groups.includes(g))groups.push(g);
  if(base&&!item)groups.push(group);
+ const one270=!group&&groups.length===1;if(one270)group=groups[0];
  return `<div class="mat23 ${mobile?'mobile224':''}" data-scope="${esc(scope)}" style="grid-column:1/-1"><div class="mat-grid picker30">${mobile?'<div>'+(raw?materialKind222(scope).replace('data-kind222','data-kind222 disabled'):materialKind222(scope))+'</div>':''}
- <div><label>Nhóm vật tư *</label><select required data-mat="group">${option([['','Chọn nhóm vật tư'],...groups.map(g=>[g,title215(g)])],group)}</select></div>
+ <div><label>Nhóm vật tư *</label><select required data-mat="group" ${one270?'class="one270" tabindex="-1"':''}>${option(one270?[[group,title215(group)]]:[['','Chọn nhóm vật tư'],...groups.map(g=>[g,title215(g)])],group)}</select></div>
   ${mobile?`<div class="pair224"><div><label>Tên vật tư *</label><input data-search224 autocomplete="off" placeholder="Gõ tên hoặc mã" maxlength="150" required ${group?'':'disabled'} value="${esc(item?.name||base||'')}"><div data-list224 hidden></div></div><div><label>Mã vật tư</label><input data-auto224 readonly value="${esc(item?detail223(item,type):pending224(raw)?.code||'')}" placeholder="Tự động"></div></div>`:''}
  <div class="${mobile?'internal224':''}" data-wrap="code" ${group?'':'hidden'}><label>Mã / Tên vật tư *</label><input type="search" data-find221 placeholder="Tìm tên, mã hoặc chủng loại" aria-label="Tìm vật tư trong nhóm"><select data-mat="code" ${mobile?'':'required'} ${group?'':'disabled'}><option value="">Chọn mã vật tư</option>${allowed.map(m=>`<option data-key221="${esc(searchKey221(m))}" data-group="${esc(m.group)}" value="${esc(m.code)}" ${m.group===group?'':'disabled hidden'} ${selected===m.code?'selected':''}>${esc(m.name)} · ${esc(m.code)}</option>`).join('')}${base&&!item?`<option data-group="${esc(group)}" value="legacy" selected>${esc(base)}</option>`:''}</select></div>
  <div ${selected?'':'hidden'} data-wrap="brand">${selected?catChoice('brand','Thương hiệu',brands218(item),brand,true):''}</div>
@@ -977,8 +978,8 @@ function addFiles24(input,files){
 }
 function showFiles24(input){
  const files=pickedFiles24(input);
- // 2.69: input nằm trong nút (label) thì danh sách đặt dưới hàng nút, không chèn vào trong nút
- const row269=input.closest('.director-material-entry-row'),host=row269?(row269.querySelector(':scope>.pay269')||row269.lastElementChild):(input.closest('label.btn')?.parentElement||input);
+ // 2.70: input nằm trong nút (label) thì danh sách đặt dưới hàng nút, không chèn vào trong nút
+ const row269=input.name==='web_invoice'&&input.closest('.director-material-entry-row'),host=row269?(row269.querySelector(':scope>.pay269')||row269.lastElementChild):(input.closest('label.btn')?.parentElement||input);
  let area=row269?row269.querySelector(':scope>.picked24'):host.nextElementSibling;
  if(!area?.matches('.picked24')){area=document.createElement('div');area.className='picked24'+(row269?' row269':'');row269&&host.matches('.pay269')?host.before(area):host.after(area)}
  input.style.color=files.length?'transparent':'';
@@ -1294,7 +1295,7 @@ async function load(){const sb=state.sb;let tables=['project_members','project_s
 }
 await loadOrders268(sb);
 if(errors.length)message('Một số dữ liệu chưa tải được: '+errors.join(' | '),true)}
-function authHtml(){return `<div class="auth"><div class="brand gaiic-auth-brand"><strong class="gaiic-auth-name">GAII.C</strong><div class="gaiic-auth-logo">${logo}</div></div><h2 style="margin-top:30px">Đăng nhập</h2><p class="muted">Tài khoản được Ban Giám đốc cấp. Mỗi nhân viên chỉ xem dữ liệu được phân quyền.</p><form id="authForm"><label>Số điện thoại nhân viên / Email Giám đốc</label><input required type="text" name="login" autocomplete="username" placeholder="09xxxxxxxx hoặc email@domain.com"><p class="muted" style="font-size:12px">Nhân viên nhập số điện thoại và mật khẩu tạm do Giám đốc cấp. Không cần Gmail hoặc mã SMS.</p><label>Mật khẩu</label><input required type="password" name="password" autocomplete="current-password" minlength="6" placeholder="Mật khẩu"><p class="error" id="authError"></p><button type="submit" class="btn primary" style="width:100%;margin-top:14px">Đăng nhập →</button></form><div class="muted" style="margin-top:12px;padding:10px;background:#fff9f2;border-radius:10px">🔑 <b>Đăng nhập lần đầu:</b> nhập số điện thoại và mật khẩu tạm → Hệ thống yêu cầu đổi mật khẩu → đăng nhập lại bằng mật khẩu mới. Sau đó Hệ thống ghi nhớ tài khoản.</div><button type="button" class="btn" id="forgotPasswordBtn" style="margin-top:12px;width:100%">Quên mật khẩu / Lấy lại tài khoản</button><p class="muted" style="margin-top:15px">📱 <b>Đưa ứng dụng ra màn hình điện thoại:</b> iPhone dùng Safari → Chia sẻ → Thêm vào Màn hình chính. Android dùng Chrome → ⋮ → Thêm vào màn hình chính. Sau đó luôn mở từ biểu tượng này.</p><p class="muted">GAII.C Nhân viên · v2.69</p><p class="muted" style="margin-top:20px">🔒 Dữ liệu lưu trên máy chủ Supabase, bảo vệ theo từng tài khoản và công trình.</p></div>`}
+function authHtml(){return `<div class="auth"><div class="brand gaiic-auth-brand"><strong class="gaiic-auth-name">GAII.C</strong><div class="gaiic-auth-logo">${logo}</div></div><h2 style="margin-top:30px">Đăng nhập</h2><p class="muted">Tài khoản được Ban Giám đốc cấp. Mỗi nhân viên chỉ xem dữ liệu được phân quyền.</p><form id="authForm"><label>Số điện thoại nhân viên / Email Giám đốc</label><input required type="text" name="login" autocomplete="username" placeholder="09xxxxxxxx hoặc email@domain.com"><p class="muted" style="font-size:12px">Nhân viên nhập số điện thoại và mật khẩu tạm do Giám đốc cấp. Không cần Gmail hoặc mã SMS.</p><label>Mật khẩu</label><input required type="password" name="password" autocomplete="current-password" minlength="6" placeholder="Mật khẩu"><p class="error" id="authError"></p><button type="submit" class="btn primary" style="width:100%;margin-top:14px">Đăng nhập →</button></form><div class="muted" style="margin-top:12px;padding:10px;background:#fff9f2;border-radius:10px">🔑 <b>Đăng nhập lần đầu:</b> nhập số điện thoại và mật khẩu tạm → Hệ thống yêu cầu đổi mật khẩu → đăng nhập lại bằng mật khẩu mới. Sau đó Hệ thống ghi nhớ tài khoản.</div><button type="button" class="btn" id="forgotPasswordBtn" style="margin-top:12px;width:100%">Quên mật khẩu / Lấy lại tài khoản</button><p class="muted" style="margin-top:15px">📱 <b>Đưa ứng dụng ra màn hình điện thoại:</b> iPhone dùng Safari → Chia sẻ → Thêm vào Màn hình chính. Android dùng Chrome → ⋮ → Thêm vào màn hình chính. Sau đó luôn mở từ biểu tượng này.</p><p class="muted">GAII.C Nhân viên · v2.70</p><p class="muted" style="margin-top:20px">🔒 Dữ liệu lưu trên máy chủ Supabase, bảo vệ theo từng tài khoản và công trình.</p></div>`}
 function bootStatus(text){const status=$('bootStatus');if(status)status.textContent=text}
 function bounded(p,ms,reason){
  let timer;return Promise.race([Promise.resolve(p),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(reason)),ms)})]).finally(()=>clearTimeout(timer))
@@ -1337,7 +1338,7 @@ function shell(){if(state.manager){
  const aside=sections.map((sec,i)=>`<details class="director-group" open><summary><span class="director-group-icon">${i+1}</span>${esc(sec.label)} <span class="director-chevron">⌄</span></summary><div class="director-submenu">${sec.items.map(([v,t])=>`<button type="button" data-go="${v}" class="${state.view===v?'active':''}">• &nbsp;${esc(t)}</button>`).join('')}</div></details>`).join('');
  const date=new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
  return `<div class="desktop director-desktop">
- <aside class="side director-side"><div class="director-logo"><div class="director-primary-emblem"><img src="logo.svg?v=1.3.50" alt="Logo GAII.C"></div><div><strong>GAII.C</strong><small>QUẢN LÝ DỰ ÁN NỘI BỘ</small></div></div><div class="director-side-heading">BẢNG ĐIỀU KHIỂN</div><button class="director-home ${state.view==='home'?'active':''}" data-go="home">⌂ &nbsp; Trang chủ</button><div class="director-side-heading">DANH MỤC CHỨC NĂNG</div>${aside}<a class="director-app-link" href="nhan-vien.html?v=2.69" target="_blank" rel="noopener noreferrer">📱 Nhân viên ↗</a><button type="button" data-action="signout" class="director-signout">Đăng xuất ⇥</button><div class="director-side-footer"><small>Phiên Bản 2.69</small></div></aside>
+ <aside class="side director-side"><div class="director-logo"><div class="director-primary-emblem"><img src="logo.svg?v=1.3.50" alt="Logo GAII.C"></div><div><strong>GAII.C</strong><small>QUẢN LÝ DỰ ÁN NỘI BỘ</small></div></div><div class="director-side-heading">BẢNG ĐIỀU KHIỂN</div><button class="director-home ${state.view==='home'?'active':''}" data-go="home">⌂ &nbsp; Trang chủ</button><div class="director-side-heading">DANH MỤC CHỨC NĂNG</div>${aside}<a class="director-app-link" href="nhan-vien.html?v=2.70" target="_blank" rel="noopener noreferrer">📱 Nhân viên ↗</a><button type="button" data-action="signout" class="director-signout">Đăng xuất ⇥</button><div class="director-side-footer"><small>Phiên Bản 2.70</small></div></aside>
  <div class="director-main"><header class="director-topbar"><div><small>HỆ THỐNG QUẢN LÝ DỰ ÁN NỘI BỘ</small><h2 aria-label="Đường dẫn" style="white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:clamp(15px,1.6vw,22px)">${pagePath.filter(Boolean).map((t,i)=>`<button type="button" class="crumb28" data-action="path28" data-dest="${esc(i===0&&sections.some(sec=>sec.label===t)?'group':state.view==='manager-detail'?['group','projects','detail','current'][i]:'current')}">${esc(t)}</button>`).join(' <span style="color:#a9784b" aria-hidden="true">&gt;</span> ')}</h2><div hidden id="projectLinks28">${(sections.find(sec=>sec.label===pagePath[0])?.items||[]).map(([id,t])=>`<button type="button" data-go="${esc(id)}">${esc(t)}</button>`).join('')}</div></div><div class="director-topright"><span class="director-online">● Đã kết nối dữ liệu</span><span>${date}</span><span class="director-user-initial">${esc((state.profile.full_name||'G').trim().slice(0,1).toUpperCase())}</span><button data-go="profile" class="director-user">${esc(state.profile.full_name||'Giám đốc')} ⌄</button><button class="director-exit" data-action="signout" title="Đăng xuất">➜</button></div></header><nav class="desknav director-mobile-nav">${[['home','Trang chủ'],['tasks','Công việc'],['materials','Kho vật tư'],['projects','Dự án'],['profiles','Nhân viên']].map(([v,t])=>`<button data-go="${v}">${t}</button>`).join('')}</nav><main class="workspace" id="main"></main></div></div>`
 }
 
@@ -2000,7 +2001,7 @@ function applyReportTeamChoice(row){
  name.readOnly=!custom;phone.readOnly=!custom;{const nb=row.querySelector('.name236');if(nb)nb.hidden=!custom;if(custom)row.querySelector('.phone215').hidden=false}
  category.disabled=!!team;
  if(!team&&!custom)category.value='Sơn bả';
- // 2.69: chọn "Cộng tác viên" = ngày không có tổ chính, chỉ có cộng tác viên
+ // 2.70: chọn "Cộng tác viên" = ngày không có tổ chính, chỉ có cộng tác viên
  const ctv=id==='ctv',pb=row.querySelector('[data-phone215]');if(pb)pb.hidden=ctv;
  if(ctv){name.value='Cộng tác viên';phone.value='';const box=row.querySelector('.ctvbox261');if(box&&!box.open)box.open=true}
  ctvLabels263(row,ctv)
@@ -2078,7 +2079,7 @@ function receiptInfo25(r,aux){
  const notes=proposal?[proposal.note,proposal.admin_note,proposal.receipt_note]:[r.note];
  return {from,notes:[...new Set(notes.map(cleanStockNote25).filter(Boolean))].join(' · ')}
 }
-// 2.69: khóa gom tồn kho dùng chung app + web: cùng mã HOẶC cùng tên chủng loại (bỏ dấu, khoảng trắng, gạch) thì là 1 dòng
+// 2.70: khóa gom tồn kho dùng chung app + web: cùng mã HOẶC cùng tên chủng loại (bỏ dấu, khoảng trắng, gạch) thì là 1 dòng
 function stockGroups236(list){const par=new Map(),f=x=>{while(par.get(x)!==x){par.set(x,par.get(par.get(x)));x=par.get(x)}return x},add=x=>{if(!par.has(x))par.set(x,x)},join=(a,b)=>{add(a);add(b);const x=f(a),y=f(b);if(x!==y)par.set(y,x)};
  const nm=m=>fold214(stockType25(m.material_name).replace(/^Cát(?: xây dựng| xây)?$/i,'Cát')),out=new Map();
  for(const m of list){const c=stockMeta214(m.material_name).code,n='p'+m.project_id+'|n:'+nm(m);add(n);if(c)join(n,'p'+m.project_id+'|c:'+c.toUpperCase())}
@@ -2417,7 +2418,7 @@ function staffProfile(){
  <hr><button class="btn" data-go="leaves">📋 Xin nghỉ / Xin về sớm / Xin nghỉ phép →</button></div>
  <div class="card"><h3>💾 Dữ liệu tài khoản</h3><p class="muted">Dữ liệu công việc, báo cáo và vật liệu được lưu trên máy chủ. Có thể tải bản sao JSON về thiết bị.</p><button class="btn small" data-action="export-backup">Tải bản sao JSON</button></div>
  <div class="card"><h3>🔒 Lưu ý bảo mật nội bộ</h3><p>Toàn bộ thông tin trên hệ thống thuộc nội bộ GAII.C, không được chia sẻ ra bên ngoài khi chưa được phép.</p></div>
- <p class="muted" style="margin-top:16px">GAII.C Nhân viên · v2.69 · Phiên đăng nhập được lưu trên thiết bị này.</p><button class="btn danger" data-action="signout">Đăng xuất</button>`;
+ <p class="muted" style="margin-top:16px">GAII.C Nhân viên · v2.70 · Phiên đăng nhập được lưu trên thiết bị này.</p><button class="btn danger" data-action="signout">Đăng xuất</button>`;
 }
 function staffLeaves(){return `<div class="card"><h3>Gửi đơn xin nghỉ</h3><form id="leaveForm"><label>Loại đơn</label><select name="request_type">${option([['nghi','Xin nghỉ'],['ve_som','Xin về sớm'],['nghi_phep','Xin nghỉ phép']])}</select><div class="two"><div><label>Từ ngày</label><input name="from_date" type="date" value="${today()}" required></div><div><label>Đến ngày</label><input name="to_date" type="date" value="${today()}"></div></div><label>Thời lượng</label><select name="day_part">${option([['ca_ngay','Cả ngày'],['nua_ngay_sang','Nửa ngày sáng'],['nua_ngay_chieu','Nửa ngày chiều']])}</select><label>Giờ về sớm (nếu có)</label><input name="early_time" type="time"><label>Lý do *</label><textarea name="reason" required></textarea><button class="btn primary" type="submit">Gửi Ban Giám đốc</button></form></div><h3>Đơn đã gửi</h3>${state.leaves.filter(l=>l.employee_id===state.user.id).sort((a,b)=>b.created_at.localeCompare(a.created_at)).map(l=>`<div class="item"><b>${esc(l.request_type.replace('_',' '))} · ${prettyDate(l.from_date)}</b><div class="tag">${esc(l.status.replace('_',' '))}</div><p>${esc(l.reason)}</p>${l.manager_comment?`<p>Ý kiến quản lý: ${esc(l.manager_comment)}</p>`:''}</div>`).join('')||'<p class="muted">Chưa gửi đơn.</p>'}`}
 function directorStaffNewMessages(){
@@ -2444,7 +2445,7 @@ function managerView(){if(state.view==='manager-detail')return managerProjectDet
   if(seenProjects.has(r.project_id)||seenEmployees.has(r.author_id))return false;
   seenProjects.add(r.project_id);seenEmployees.add(r.author_id);return true;
  });
- return `<section class="director-hero"><div class="director-hero-copy"><div class="director-brand-heading"><div class="director-home-logo"><img src="logo.svg?v=1.3.50" alt="Logo GAII.C"></div><div class="director-brand-lines"><small>GAII.C · PHẦN MỀM QUẢN LÝ NỘI BỘ</small><h1 class="director-title-singleline">Hệ thống quản lý dự án nội bộ</h1></div></div><p>Xin chào ${esc(state.profile.full_name||'Giám đốc')}. Theo dõi công việc, dự án và kho vật tư tại một nơi.</p><em>Phiên bản 2.69</em></div><button data-go="tasks" class="director-hero-cta">Xem công việc →</button></section>
+ return `<section class="director-hero"><div class="director-hero-copy"><div class="director-brand-heading"><div class="director-home-logo"><img src="logo.svg?v=1.3.50" alt="Logo GAII.C"></div><div class="director-brand-lines"><small>GAII.C · PHẦN MỀM QUẢN LÝ NỘI BỘ</small><h1 class="director-title-singleline">Hệ thống quản lý dự án nội bộ</h1></div></div><p>Xin chào ${esc(state.profile.full_name||'Giám đốc')}. Theo dõi công việc, dự án và kho vật tư tại một nơi.</p><em>Phiên bản 2.70</em></div><button data-go="tasks" class="director-hero-cta">Xem công việc →</button></section>
  ${directorStaffNewMessages()}
  <div class="director-kpis">${boxes.map(([t,num,ico,desc])=>`<div class="director-kpi"><small>${esc(t)}</small><div class="director-kpi-mid"><strong>${num}</strong><span>${ico}</span></div><small>${esc(desc)}</small></div>`).join('')}</div>
  <div class="director-section-title"><h2>4 phân hệ quản lý</h2><span>Chọn để mở chức năng</span></div>
@@ -3305,7 +3306,7 @@ function managerMaterials(){
  
  <div>${priceField()}</div>
  <div><label>Ghi chú</label><input name="note" maxlength="2000" placeholder="Ghi chú nếu có"></div>
- <div>${bill23()}</div><div><label>Ngày nhập *</label><input name="movement_date" type="date" value="${today()}" required></div><div class="wait268"><label><input type="checkbox" name="wait268"> Chờ nhập hàng</label></div><div class="pay269"><b>Thanh toán</b><label><input type="radio" name="pay269" value="0" checked> Chưa thanh toán</label><label><input type="radio" name="pay269" value="1"> Đã thanh toán</label><label class="amt269" hidden>Số tiền đã trả ${moneyField('pay_amount269','','Số tiền')}</label><small class="muted" data-total269></small></div></div>
+ <div>${bill23()}</div><div><label>Ngày nhập *</label><input name="movement_date" type="date" value="${today()}" required></div><div class="wait268"><label><input type="checkbox" name="wait268"> Chờ nhập hàng</label></div><div class="extra270"><b>Phát sinh</b><div class="xlines270"></div><button type="button" class="btn small" data-addx270>＋ Thêm phát sinh</button><div class="sum270" data-sum270></div></div><div class="pay269"><b>Thanh toán</b><label><input type="radio" name="pay269" value="0" checked> Chưa thanh toán</label><label><input type="radio" name="pay269" value="1"> Đã thanh toán</label><label class="amt269">Số tiền chưa thanh toán ${moneyField('pay_amount269','','Số tiền')}</label><span class="inv270" hidden>Hóa đơn thanh toán <input type="file" name="pay_invoice270" multiple accept="image/*"></span><small class="muted" data-total269></small></div></div>
  <div class="items268"></div><div class="row"><button type="button" class="btn" data-additem268>＋ Thêm mặt hàng</button><button class="btn primary" type="submit" data-save268>📥 Lưu vật tư</button></div></form></details>`:''}`;
 }
 function external227(){return `
@@ -3348,11 +3349,11 @@ function openExternal227(id){
 }
 
 function receiptPrice(m){return state.materialPrices.find(p=>p.receipt_id===m.id)?.unit_price??null}
-// 2.69: giá lần nhập gần nhất của cùng mã (hoặc cùng tên)
+// 2.70: giá lần nhập gần nhất của cùng mã (hoặc cùng tên)
 function lastPrice236(name,aux=false,skipId=''){if(!name)return null;const code=stockMeta214(name).code,nm=fold214(stockType25(name));
  const list=(aux?state.auxMaterials:state.materials).filter(r=>r.kind==='in'&&r.id!==skipId&&(code?stockMeta214(r.material_name).code===code:fold214(stockType25(r.material_name))===nm)).sort((a,b)=>String(b.movement_date).localeCompare(String(a.movement_date))||String(b.created_at).localeCompare(String(a.created_at)));
  for(const r of list){const v=ledgerPrice(r,aux);if(v!=null)return v}return null}
-document.addEventListener('change',e=>{const f=e.target.closest?.('#directorMaterialForm,#movementEditor');if(!f||e.target.name==='unit_price')return;const s268=e.target.closest('.item268')||f;setTimeout(()=>{const pr=s268.querySelector('[name=unit_price]'),nm=s268.querySelector('[name=material_name]')?.value;if(!pr||!nm||(pr.value&&!pr.dataset.auto236))return;const v=lastPrice236(nm,f.dataset.aux226==='1',f.querySelector('[name=movement_id]')?.value||'');if(v!=null){pr.value=moneyText(v);pr.dataset.auto236='1';pr.title='Tự lấy giá lần nhập trước'}},50)});
+document.addEventListener('change',e=>{const f=e.target.closest?.('#directorMaterialForm,#movementEditor');if(!f||e.target.name==='unit_price')return;const s268=e.target.closest('.item268')||f;setTimeout(()=>{const pr=s268.querySelector('[name=unit_price]'),nm=s268.querySelector('[name=material_name]')?.value;if(!pr||!nm||(pr.value&&!pr.dataset.auto236)||pr.dataset.for236===nm)return;pr.dataset.for236=nm;const v=lastPrice236(nm,f.dataset.aux226==='1',f.querySelector('[name=movement_id]')?.value||'');if(v!=null){pr.value=moneyText(v);pr.dataset.auto236='1';pr.title='Tự lấy giá lần nhập trước'}},50)});
 document.addEventListener('input',e=>{if(e.target.name==='unit_price')delete e.target.dataset.auto236});
 function priceField(price=''){return `<label>Đơn giá (VNĐ)</label>${moneyField('unit_price',price)}`}
 function movementAmounts(m){
@@ -3437,7 +3438,7 @@ function ledgerHistory(id,aux,kind){
 }
 function stockLedger(aux){
  const groups=new Map();
- // 2.69: gom theo mã; dòng thiếu mã mà cùng tên chủng loại với dòng có mã thì nhập vào mã đó
+ // 2.70: gom theo mã; dòng thiếu mã mà cùng tên chủng loại với dòng có mã thì nhập vào mã đó
  const nm236=m=>stockType25(m.material_name).replace(/^Cát(?: xây dựng| xây)?$/i,'Cát').replace(/(PC[B]?|BC)\s*(\d+)$/i,'$1$2').normalize('NFC').toLocaleLowerCase('vi').replace(/\s+/g,' ').trim(),byName236=new Map();
  for(const m of aux?state.auxMaterials:state.materials){const c=stockMeta214(m.material_name).code;if(c&&!byName236.has(m.project_id+'|'+nm236(m)))byName236.set(m.project_id+'|'+nm236(m),c)}
  const gk236=m=>{const c=stockMeta214(m.material_name).code||byName236.get(m.project_id+'|'+nm236(m));return c?'code:'+c.toUpperCase():'name:'+nm236(m)};
@@ -3460,7 +3461,7 @@ function stockLedger(aux){
   const inn=sum(ins),out=sum(outs),left=inn-out;
   const prices=new Set(),people=new Map();
   let total=0,remaining=0,missing=false,missingLeft=false;
-  // 2.69: lần nhập thiếu giá thì tự lấy giá của lần nhập trước cùng mã (không có thì lần sau gần nhất)
+  // 2.70: lần nhập thiếu giá thì tự lấy giá của lần nhập trước cùng mã (không có thì lần sau gần nhất)
   const known236=fillPrices267(ins,aux);
   const fill236=()=>null;
   for(const [j,r] of ins.entries()){
@@ -4009,7 +4010,7 @@ function docView(sub){
  }
  root.innerHTML='';root.hidden=true;return;
 }
-// 2.69 Tiến độ app nhân viên: lấy lịch từ web, ngày thi công = ngày có báo cáo hiện trường
+// 2.70 Tiến độ app nhân viên: lấy lịch từ web, ngày thi công = ngày có báo cáo hiện trường
 async function progress236(p,root){
  const fmt=d=>d?d.split('-').reverse().join('/'):'—',day=t=>new Date(t).toISOString().slice(0,10),pid=p.id;
  try{
@@ -4033,7 +4034,7 @@ async function progress236(p,root){
   <p class="muted">Ngày thi công là ngày có báo cáo hiện trường gửi về.</p>`
  }catch(ex){if(root.isConnected)root.innerHTML='<h3>🏗️ Tiến độ thi công</h3><p class="muted">Chưa tải được tiến độ. Mở lại sau.</p>'}
 }
-// 2.69: giữ nguyên chỗ đang xem (mục đang mở, vị trí cuộn) sau khi duyệt
+// 2.70: giữ nguyên chỗ đang xem (mục đang mở, vị trí cuộn) sau khi duyệt
 async function keepView236(fn){const main=$('main'),all=()=>[...(main?.querySelectorAll('details')||[])],open=all().map(d=>d.open),sc=[window.scrollY,...[...(main?.querySelectorAll('*')||[])].filter(e=>e.scrollTop>0).map(e=>[e.id||e.className,e.scrollTop])];
  await fn();const now=all();if(now.length===open.length)now.forEach((d,i)=>{if(d.open!==open[i])d.open=open[i]});
  requestAnimationFrame(()=>{window.scrollTo(0,sc[0]);for(const [k,t] of sc.slice(1)){const e=[...main.querySelectorAll('*')].find(x=>(x.id||x.className)===k);if(e)e.scrollTop=t}})}
@@ -5010,7 +5011,7 @@ if(e.target.name==='unit'){const field=e.target.closest('form')?.querySelector('
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollTaskSignals().catch(()=>{});pollStaffUploadUpdates().catch(()=>{})}});
 // Auto-update: check the published release when launching or returning to the app.
 // Do not interrupt a user actively typing in a form; update on next foreground visit.
-const GAIIC_APP_VERSION='2.69';
+const GAIIC_APP_VERSION='2.70';
 let gaiicDeferredUpdate=null;
 async function checkGaiicAppVersion(){
  if(document.hidden || !navigator.onLine)return;
@@ -5167,7 +5168,7 @@ var GAIIC_M_URL='https://m.gaiic.workers.dev/';
  const d=document.createElement('dialog');d.style.cssText='border:1px solid #d2b48c;border-radius:12px;padding:18px;max-width:440px';d.innerHTML='<h3 style="margin:0 0 8px;color:#704214">Chưa tìm thấy công trình mã '+esc(code)+'</h3><p style="margin:0 0 10px">Anh chọn công trình tương ứng để nối với nhật ký thi công (web sẽ nhớ cho lần sau):</p><select style="width:100%;padding:6px"></select><div style="margin-top:12px;text-align:right"><button type="button" class="btn small" data-c>Hủy</button> <button type="button" class="btn small primary" data-ok>Nối</button></div>';const s=d.querySelector('select');state.projects.forEach(x=>s.add(new Option((x.code||'—')+' – '+(x.name||''),x.id)));d.querySelector('[data-c]').onclick=()=>d.close();d.querySelector('[data-ok]').onclick=()=>{d.close();map[c]=s.value;localStorage.setItem('gaiic-mmap',JSON.stringify(map));setView('manager-detail',s.value)};document.body.append(d);d.showModal()}catch(e){}},1000)})();document.addEventListener('change',e=>{const s=e.target.closest?.('[data-team236]');if(!s)return;window.reportTeam236=s.value;render()});
 document.addEventListener('change',e=>{const c=e.target.closest?.('[data-off236]');if(!c)return;const f=c.closest('form');f.querySelector('.offbox236').hidden=!c.checked;const tb=f.querySelector('.freeze236')||f.querySelector('.teams236');tb.style.opacity=c.checked?'.45':'';tb.style.pointerEvents=c.checked?'none':'';tb.title=c.checked?'Đã chọn công trình nghỉ: phần này bị khóa':'';tb.querySelectorAll('input,select,textarea,button').forEach(x=>x.disabled=c.checked);if(c.checked)f.querySelector('[name=off_reason]')?.focus()});
 document.addEventListener('input',e=>{const f=e.target.closest?.('#reportForm');if(!f||!e.target.closest('.freeze236'))return;const c=f.querySelector('[data-off236]');if(!c)return;const has=[...f.querySelectorAll('.freeze236 textarea')].some(x=>x.value.trim());c.disabled=has;c.closest('label').style.opacity=has?'.45':'';c.closest('label').title=has?'Đã nhập nội dung thi công: không chọn nghỉ được. Xóa nội dung để chọn nghỉ.':''});
-// 2.69: Cộng tác viên trong từng tổ đội + nút Bỏ báo cáo đang nhập
+// 2.70: Cộng tác viên trong từng tổ đội + nút Bỏ báo cáo đang nhập
 const CTV_TIME261={half:'Nửa ngày',full:'1 ngày'};
 function addCtv261(box){
  const list=box.querySelector('.ctvs261'),row=document.createElement('div');row.className='ctv261';
@@ -5201,7 +5202,7 @@ document.addEventListener('click',e=>{
  const tm=e.target.closest?.('[data-ctvtime261]');if(tm){e.preventDefault();const r=tm.closest('.ctv261');r.querySelector('[name=ctv_time]').value=tm.dataset.ctvtime261;r.querySelectorAll('[data-ctvtime261]').forEach(b=>b.classList.toggle('on261',b===tm))}
 });
 document.addEventListener('toggle',e=>{const b=e.target;if(b.matches?.('.ctvbox261')&&b.open&&!b.querySelector('.ctv261'))addCtv261(b)},true);
-// 2.69: web thi công - dòng Cộng tác viên dưới Nội dung; app - chọn Cộng tác viên thì bỏ chữ "tổ đội" trong khối
+// 2.70: web thi công - dòng Cộng tác viên dưới Nội dung; app - chọn Cộng tác viên thì bỏ chữ "tổ đội" trong khối
 function ctvCell263(team){
  const list=Array.isArray(team?.ctv)?team.ctv:[];if(!list.length)return '';
  return list.map(c=>`<div style="margin-top:4px;white-space:normal"><b>Cộng tác viên:</b> ${esc(c.name||'')}${c.work?' / '+esc(c.work):''} / ${esc(CTV_TIME261[c.time]||c.time||'')}</div>`).join('')
@@ -5211,12 +5212,12 @@ function ctvLabels263(row,on){
  if(sum){sum.dataset.t263??=sum.textContent;sum.textContent=on?'':sum.dataset.t263}
  row.querySelectorAll(':scope>label').forEach(l=>{if(l.textContent.trim()==='Ghi chú tổ đội'||l.dataset.t263){l.dataset.t263??=l.textContent;l.textContent=on?'Ghi chú':l.dataset.t263}});
  const sv=row.querySelector('[data-save218]');if(sv){sv.dataset.t263??=sv.textContent;sv.textContent=on?'Lưu':sv.dataset.t263}
- // 2.69: chọn Cộng tác viên thì ẩn hẳn Hạng mục, Số công nhân, Nội dung triển khai và không bắt nhập
+ // 2.70: chọn Cộng tác viên thì ẩn hẳn Hạng mục, Số công nhân, Nội dung triển khai và không bắt nhập
  const grid=row.querySelector('[name=team_category]')?.closest('div[style*="grid"]'),works=row.querySelector('.works215'),wl=works?.previousElementSibling;
  for(const el of [grid,works,wl?.tagName==='LABEL'?wl:null])if(el){el.hidden=on;el.dataset.d265??=el.style.display||'';if(on)el.style.setProperty('display','none','important');else el.style.display=el.dataset.d265;el.querySelectorAll?.('input,select,textarea').forEach(i=>i.disabled=on)}
 }
 
-// 2.69: giá thiếu lấy từ lần nhập trước cùng mã, cùng đơn vị (không có thì lần sau gần nhất); khung Tổng dưới bảng tồn kho
+// 2.70: giá thiếu lấy từ lần nhập trước cùng mã, cùng đơn vị (không có thì lần sau gần nhất); khung Tổng dưới bảng tồn kho
 function fillPrices267(ins,aux){
  const own=ins.map(r=>ledgerPrice(r,aux)),u=r=>unitName32(stockUnit(r)),has=ins.some(r=>stockMeta214(r.material_name).code),coded=()=>has;
  return ins.map((r,j)=>{if(own[j]!=null)return own[j];if(!coded(r))return null;
@@ -5228,7 +5229,7 @@ function sumBox267(t){
  return '<div class="sum267"><b>Tổng</b><div class="sum267g">'+cell('Số vật tư',t.n)+cell('Tổng tiền nhập','<b>'+(moneyText(t.total)||'0 ₫')+'</b>')+cell('Đã xuất (theo giá)',moneyText(t.total-t.left)||'0 ₫')+cell('Giá trị tồn','<b>'+(moneyText(t.left)||'0 ₫')+'</b>')+'</div>'+(t.miss.length?'<div class="sum267m"><b class="missing23">Chưa có giá: '+esc(t.miss.join('; '))+' – chưa tính vào tổng</b></div>':'')+'</div>'
 }
 
-// 2.69: Chờ nhập hàng – văn phòng lưu phiếu, app nhân viên kiểm tra rồi mới cộng tồn kho; nhiều mặt hàng một hóa đơn
+// 2.70: Chờ nhập hàng – văn phòng lưu phiếu, app nhân viên kiểm tra rồi mới cộng tồn kho; nhiều mặt hàng một hóa đơn
 async function loadOrders268(sb){
  if(state.manager)try{const r=await sb.rpc('gaiic_payments_list');state.payments269=r.error?[]:r.data||[]}catch(_){state.payments269=[]}
  try{const r=await sb.rpc('gaiic_orders_list');state.pendingOrders=r.error?[]:r.data||[]}catch(_){state.pendingOrders=[]}
@@ -5323,9 +5324,11 @@ async function submitOrder268(form){
   const {error}=await state.sb.rpc('gaiic_order_create',{p_project:project_id,p_main:main_ids,p_aux:aux_ids,p_items:items.map(x=>({name:x.name,qty:x.qty,unit:x.unit,aux:x.aux}))});
   if(error)throw Error('Đã lưu phiếu nhưng chưa gửi được đơn chờ nhập: '+error.message)
  }
- const paid=form.querySelector('[name=pay269]:checked')?.value==='1',total=total269(items),amt=form.elements.pay_amount269?.value?Number(moneyRaw(form.elements.pay_amount269.value)):(paid?total:null);
+ const paid=form.querySelector('[name=pay269]:checked')?.value==='1',goods=total269(items),extras=extras270(form),xsum=extras.reduce((t,x)=>t+x.amount,0);
+ const total=goods==null?null:goods+xsum,debt=!paid&&form.elements.pay_amount269?.value?Number(moneyRaw(form.elements.pay_amount269.value)):(paid?0:total);
  if(form.querySelector('[name=pay269]')&&(main_ids.length||aux_ids.length)){
-  const {error}=await state.sb.rpc('gaiic_payment_save',{p_project:project_id,p_main:main_ids,p_aux:aux_ids,p_paid:paid,p_amount:paid?amt:0,p_total:total});
+  const inv=paid?await uploadInvoices24(pickedFiles24(form.elements.pay_invoice270),'invoices'):null;
+  const {error}=await state.sb.rpc('gaiic_payment_save2',{p_project:project_id,p_main:main_ids,p_aux:aux_ids,p_paid:paid,p_total:total,p_debt:debt,p_extras:extras,p_extra_total:xsum,p_invoice:inv||''});
   if(error)throw Error('Đã lưu phiếu nhưng chưa ghi được thanh toán: '+error.message)
  }
 }
@@ -5378,24 +5381,36 @@ document.addEventListener('submit',e=>{
  box.querySelector('[data-force268]').onclick=()=>{box.remove();f.dataset.ok268='1';f.requestSubmit()}
 },true);
 
-// 2.69: thanh toán hóa đơn nhập (Chưa/Đã thanh toán + số tiền đã trả)
+// 2.70: thanh toán hóa đơn nhập (Chưa/Đã thanh toán + số tiền đã trả)
 function total269(items){let t=0;for(const x of items){if(x.price===''||x.price==null)return null;t+=Number(x.price)*Number(x.qty)}return Math.round(t*100)/100}
 function payTag269(rows,aux){
  const key=aux?'aux_ids':'main_ids',ids=new Set(rows.map(r=>r.id));
  const ps=(state.payments269||[]).filter(p=>(p[key]||[]).some(id=>ids.has(id)));
  if(!ps.length)return '';
  return ps.map(p=>{
-  if(!p.paid)return '<br><span class="tag268 short">Chưa thanh toán</span>';
-  const debt=p.total!=null&&p.amount!=null?Number(p.total)-Number(p.amount):0;
-  return '<br><span class="tag268 ok">Đã thanh toán '+esc(moneyText(p.amount))+'</span>'+(debt>0.5?' <span class="tag268 short">Còn nợ '+esc(moneyText(debt))+'</span>':'')
+  const x=Number(p.extra_total)>0?' <span class="tag268">Phát sinh '+esc(moneyText(p.extra_total))+'</span>':'';
+  if(!p.paid)return '<br><span class="tag268 short">Chưa thanh toán'+(p.debt!=null?' '+esc(moneyText(p.debt)):'')+'</span>'+x;
+  const debt=p.debt!=null?Number(p.debt):(p.total!=null&&p.amount!=null?Number(p.total)-Number(p.amount):0);
+  return '<br><span class="tag268 ok">Đã thanh toán'+(p.amount!=null?' '+esc(moneyText(p.amount)):'')+'</span>'+(debt>0.5?' <span class="tag268 short">Còn nợ '+esc(moneyText(debt))+'</span>':'')+x+(p.pay_invoice?' '+myInvoice24(p.pay_invoice):'')
  }).join('')
 }
+function extras270(form){return [...form.querySelectorAll('.xline270')].map(l=>({type:l.querySelector('select').value,amount:l.querySelector('[name=x_amount270]').value?Number(moneyRaw(l.querySelector('[name=x_amount270]').value)):0,note:l.querySelector('[name=x_note270]').value.trim()})).filter(x=>x.amount>0||x.note)}
 function sync269(form){
- const paid=form.querySelector('[name=pay269]:checked')?.value==='1',amt=form.querySelector('.amt269'),inp=form.elements.pay_amount269;
- if(!amt)return;amt.hidden=!paid;
- let total=null;try{const items=[readItem268(form,null),...[...form.querySelectorAll('.item268')].map(b=>readItem268(form,b))];total=total269(items)}catch(_){}
- const info=form.querySelector('[data-total269]');if(info)info.textContent=paid?(total!=null?'Tổng hóa đơn: '+moneyText(total)+' · trả thiếu thì ghi số đã trả':'Có mặt hàng chưa nhập giá – ghi số tiền đã trả'):'';
- if(paid&&total!=null&&(!inp.value||inp.dataset.auto269)){inp.value=moneyText(total);inp.dataset.auto269='1'}
+ const paid=form.querySelector('[name=pay269]:checked')?.value==='1',amt=form.querySelector('.amt269'),inv=form.querySelector('.inv270'),inp=form.elements.pay_amount269;
+ if(!amt)return;amt.hidden=paid;if(inv)inv.hidden=!paid;
+ let goods=null,xs=0;try{const items=[readItem268(form,null),...[...form.querySelectorAll('.item268')].map(b=>readItem268(form,b))];goods=total269(items)}catch(_){}
+ try{xs=extras270(form).reduce((t,x)=>t+x.amount,0)}catch(_){}
+ const total=goods==null?null:goods+xs,sum=form.querySelector('[data-sum270]');
+ if(sum)sum.innerHTML=goods==null?'<span class="muted">Có mặt hàng chưa nhập giá – chưa cộng được tổng</span>':'<span>Tiền hàng: <b>'+moneyText(goods)+'</b></span><span>Phát sinh: <b>'+moneyText(xs)+'</b></span><span class="tot270">Tổng cộng: <b>'+moneyText(total)+'</b></span>';
+ const info=form.querySelector('[data-total269]');if(info)info.textContent=paid?(total!=null?'Đã thanh toán đủ '+moneyText(total):''):'Tự điền tổng cộng; trả trước một phần thì sửa lại số còn nợ';
+ if(!paid&&total!=null&&(!inp.value||inp.dataset.auto269)){inp.value=moneyText(total);inp.dataset.auto269='1'}
 }
+function xline270(){return '<div class="xline270"><select aria-label="Loại phát sinh">'+option([['Phí vận chuyển','Phí vận chuyển'],['Bốc vác','Bốc vác'],['Tăng giá','Tăng giá'],['Khác','Khác']])+'</select>'+moneyField('x_amount270','','Số tiền')+'<input name="x_note270" maxlength="300" placeholder="Ghi chú"><button type="button" class="btn small danger" data-delx270>✕</button></div>'}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-addx270]');if(a){a.form.querySelector('.xlines270').insertAdjacentHTML('beforeend',xline270());sync269(a.form);return}
+ const d=e.target.closest('[data-delx270]');if(d){const f=d.closest('form');d.closest('.xline270').remove();sync269(f)}
+});
+// 2.70: đã gõ đơn giá thì không tự ghi đè bằng giá lần trước
+document.addEventListener('input',e=>{if(e.target.name==='unit_price')delete e.target.dataset.auto236},true);
 document.addEventListener('input',e=>{const f=e.target.closest?.('#directorMaterialForm');if(!f)return;if(e.target.name==='pay_amount269')delete e.target.dataset.auto269;else sync269(f)});
 document.addEventListener('change',e=>{const f=e.target.closest?.('#directorMaterialForm');if(f)sync269(f)});

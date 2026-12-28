@@ -1249,3 +1249,18 @@ html body #main .report218 thead th.n236{white-space:normal!important;line-heigh
 #directorMaterialForm .pay269 input[type=radio]{width:auto}
 #directorMaterialForm .pay269 .amt269 input{width:180px}
 #directorMaterialForm .pay269 .amt269[hidden]{display:none!important}
+
+/* 2.70: Khối lượng, Đơn vị nhỏ một nửa, Ghi chú rộng; Nhóm 1 mục; Phát sinh */
+#main #directorMaterialForm .director-material-entry-row{grid-template-columns:minmax(64px,.5fr) minmax(64px,.5fr) minmax(110px,1fr) minmax(170px,2.2fr) minmax(130px,1fr) minmax(130px,1fr) auto!important}
+#main #directorMaterialForm .director-material-entry-row>div:first-child:not(.mat23){grid-column:1/4}
+#main #directorMaterialForm .item268 .director-material-entry-row{grid-template-columns:minmax(64px,.5fr) minmax(64px,.5fr) minmax(110px,1fr) minmax(170px,4.2fr)!important}
+@media(max-width:900px){#main #directorMaterialForm .director-material-entry-row,#main #directorMaterialForm .item268 .director-material-entry-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}#main #directorMaterialForm .director-material-entry-row>div:first-child:not(.mat23){grid-column:1/-1}}
+select.one270{appearance:none;-webkit-appearance:none;pointer-events:none;background:#f6efe6!important;font-weight:600}
+#directorMaterialForm .extra270{grid-column:1/-1;padding:4px 0}
+#directorMaterialForm .extra270>b{color:#964B00}
+#directorMaterialForm .xline270{display:grid;grid-template-columns:minmax(140px,200px) minmax(120px,180px) 1fr auto;gap:8px;align-items:center;margin-top:6px}
+#directorMaterialForm .sum270{display:flex;gap:24px;flex-wrap:wrap;margin-top:8px}
+#directorMaterialForm .sum270 .tot270{color:#964B00}
+#directorMaterialForm .pay269 .inv270{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#directorMaterialForm .pay269 .inv270[hidden],#directorMaterialForm .pay269 .amt269[hidden]{display:none!important}
+#directorMaterialForm .pay269 .inv270 input{width:auto}
