@@ -1269,3 +1269,17 @@ select.one270{appearance:none;-webkit-appearance:none;pointer-events:none;backgr
 .kho272 .tabs272{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .kho272>.card,.kho272>details.card{box-shadow:none;border:1px solid #e8dccd;margin:12px 0 0}
 .kho272 .sub272{margin:18px 0 8px;color:#964B00}
+
+/* 2.73: 5 ô 1 dòng, khối chung cuối hóa đơn */
+#main #directorMaterialForm .director-material-entry-row{grid-template-columns:minmax(64px,.5fr) minmax(70px,.55fr) minmax(110px,1fr) minmax(180px,3fr) minmax(140px,1fr) auto!important}
+#main #directorMaterialForm .director-material-entry-row>div:first-child:not(.mat23){grid-column:1/-1}
+#main #directorMaterialForm .director-material-entry-row>.proj273[hidden]{display:none!important}
+#main #directorMaterialForm .item268 .director-material-entry-row{grid-template-columns:minmax(64px,.5fr) minmax(70px,.55fr) minmax(110px,1fr) minmax(180px,4.2fr)!important}
+@media(max-width:900px){#main #directorMaterialForm .director-material-entry-row,#main #directorMaterialForm .item268 .director-material-entry-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+#directorMaterialForm .common273{border:1px solid #D2B48C;border-radius:10px;padding:10px 12px;margin:12px 0;background:#fffaf3}
+#directorMaterialForm .common273h{font-weight:700;color:#964B00;margin-bottom:4px}
+#directorMaterialForm .common273 .pay269 .inv270{display:flex;gap:6px;align-items:center}
+#directorMaterialForm .common273 .pay269 .inv270 label{margin:0!important}
+#directorMaterialForm .left273.due273{color:#b42318}
+#directorMaterialForm .left273.ok273{color:#2e7d32}
+#directorMaterialForm .picked24.row273{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 16px}
