@@ -1214,3 +1214,13 @@ html body #main .report218 thead th.n236{white-space:normal!important;line-heigh
 .staff-report-card .team{padding:8px!important}
 .staff-report-card .ctv261{padding:6px!important}
 .staff-report-card .btn:not(.primary){min-height:2em!important;height:auto!important;padding:.3em .7em!important;line-height:1.2!important}
+
+/* 2.67 Tồn kho: tiêu đề cột ở giữa, khung Tổng */
+#main .ledger236t th{text-align:center!important;vertical-align:middle!important}
+#main .sum267{margin-top:10px;background:#fbf3e6;border:1px solid #D2B48C;border-radius:10px;padding:8px}
+#main .sum267>b{color:#964B00;font-size:16px}
+#main .sum267g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px;text-align:center}
+@media(max-width:900px){#main .sum267g{grid-template-columns:1fr 1fr}}
+#main .sum267c{background:#fff;border:1px solid #D2B48C;border-radius:8px;padding:6px}
+#main .sum267c>div:first-child{color:#704214;font-size:12px}
+#main .sum267m{text-align:center;margin-top:6px}
