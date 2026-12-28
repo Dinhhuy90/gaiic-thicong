@@ -1264,3 +1264,8 @@ select.one270{appearance:none;-webkit-appearance:none;pointer-events:none;backgr
 #directorMaterialForm .pay269 .inv270{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #directorMaterialForm .pay269 .inv270[hidden],#directorMaterialForm .pay269 .amt269[hidden]{display:none!important}
 #directorMaterialForm .pay269 .inv270 input{width:auto}
+
+/* 2.72: Kho vật tư gộp 1 ô */
+.kho272 .tabs272{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.kho272>.card,.kho272>details.card{box-shadow:none;border:1px solid #e8dccd;margin:12px 0 0}
+.kho272 .sub272{margin:18px 0 8px;color:#964B00}
