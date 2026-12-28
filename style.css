@@ -1224,3 +1224,14 @@ html body #main .report218 thead th.n236{white-space:normal!important;line-heigh
 #main .sum267c{background:#fff;border:1px solid #D2B48C;border-radius:8px;padding:6px}
 #main .sum267c>div:first-child{color:#704214;font-size:12px}
 #main .sum267m{text-align:center;margin-top:6px}
+
+/* 2.68 Chờ nhập hàng */
+#main .wait268{display:flex;align-items:flex-end}
+#main .wait268 label{display:flex;gap:6px;align-items:center;font-weight:700;margin:0 0 8px;white-space:nowrap}
+#main .wait268 input{width:auto!important}
+#main .frozen268{background:#efe9e2!important;color:#7d6b5b!important}
+#main .first268,#main .item268 b{color:#964B00;font-weight:700;margin:6px 0}
+#main .item268{border-top:1px dashed #D2B48C;margin-top:10px;padding-top:6px}
+.tag268{display:inline-block;background:#fde7c2;color:#8a4b00;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700}
+.tag268.ok{background:#dcf3e5;color:#176a46}.tag268.short{background:#fde2dc;color:#a53a20}
+.okrow268{display:flex;gap:18px;margin-top:6px}.okrow268 label{display:flex;gap:6px;align-items:center;margin:0}.okrow268 input{width:auto}
