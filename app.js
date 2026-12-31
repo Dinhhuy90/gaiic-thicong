@@ -1453,7 +1453,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Backspace'||e.key==='Delete'||/^[0-9,]$/.test(e.key))el.setSelectionRange(p,p)
 },true);
 const logo='<img alt="Logo chuẩn GAII.C 2.2" src="logo.svg?v=1.3.50">';
-const state={proposal_quotes:[],sb:null,user:null,profile:null,manager:false,view:'home',projects:[],tasks:[],updates:[],reports:[],projectReportReads:[],reportManagerNotes:[],reportNoteReplies:[],materials:[],materialPrices:[],auxMaterials:[],incidentCosts:[],externalReceipts:[],materialProposals:[],stockEdits:[],contactEmails:[],leaves:[],notes:[],notifications:[],profiles:[],docs:[],sampleDrawings:[],sampleShares:[],requests:[], members:[],contractors:[],warehouseRequests:[],incidents:[],directory:[],reminders:new Set()};
+const state={proposal_quotes:[],schedules:[],sb:null,user:null,profile:null,manager:false,view:'home',projects:[],tasks:[],updates:[],reports:[],projectReportReads:[],reportManagerNotes:[],reportNoteReplies:[],materials:[],materialPrices:[],auxMaterials:[],incidentCosts:[],externalReceipts:[],materialProposals:[],stockEdits:[],contactEmails:[],leaves:[],notes:[],notifications:[],profiles:[],docs:[],sampleDrawings:[],sampleShares:[],requests:[], members:[],contractors:[],warehouseRequests:[],incidents:[],directory:[],reminders:new Set()};
 const staffNav=[['home','⌂','Trang chủ'],['tasks','☷','Việc được giao'],['reports','▣','Báo cáo'],['notes','▤','Việc của tôi'],['profile','◉','Cá nhân']];
 const managerNav=[['home','⌂','Tổng quan'],['tasks','☷','Công việc'],['projects','▣','Thông tin chung'],['materials','▤','Kho vật tư'],['management','⚙','Quản lý']];
 const managerSections=[['home','Trang chủ'],['tasks','Công việc'],['projects','Thông tin chung'],['catalog29','Danh mục vật tư'],['materials','Kho vật tư'],['reports','Báo cáo'],['leaves','Đơn xin nghỉ'],['docs','Bản vẽ và hồ sơ'],['sample-drawings','Bản vẽ mẫu'],['profiles','Nhân viên'],['addstaff','➕ Thêm nhân viên'],['messages','Thông báo – Tin nhắn'],['profile','Tài khoản']];
@@ -1477,11 +1477,29 @@ function showEmployeeDetail(id){
  document.body.append(box);
 }
 function getStatus(task){return state.updates.filter(x=>x.task_id===task.id).sort((a,b)=>b.created_at.localeCompare(a.created_at))[0]?.status||task.status||'Chưa thực hiện'}
-function prog236(p){const day=t=>new Date(t).toISOString().slice(0,10),days=new Set(),work=new Set(),off=new Set();
- if(p.start_date&&p.expected_end_date>=p.start_date)for(let t=Date.parse(p.start_date);t<=Date.parse(p.expected_end_date)&&days.size<4000;t+=86400000)days.add(day(t));
- for(const r of state.reports||[]){if(r.project_id!==p.id||r.status==='returned')continue;const d=workDay28(r);if(r.material_usage?.day_off)off.add(d);else work.add(d)}
- for(const d of work)off.delete(d);const today=reportDayKey(new Date()),first=[...work,...off].sort()[0];if(first)for(const d of days)if(d>=first&&d<today&&!work.has(d))off.add(d);
- return 'Đã thi công: '+work.size+(days.size?'/'+days.size:'')+' ngày · Nghỉ: '+off.size+' ngày'}
+// 2.83 Tiến độ tính theo nhật ký thi công gửi về, dùng chung cho thẻ công trình, bảng lịch và app nhân viên
+function tienDo283(p,phases,reports){
+ const iso=t=>new Date(t).toISOString().slice(0,10),lich=new Set(),work=new Map(),off=new Map(),now=reportDayKey(new Date());
+ const them=(a,b)=>{if(a&&b&&b>=a)for(let t=Date.parse(a);t<=Date.parse(b)&&lich.size<4000;t+=86400000)lich.add(iso(t))};
+ for(const x of phases||[])them(x?.start,x?.end);
+ if(!lich.size)them(p?.start_date,p?.expected_end_date);
+ for(const r of reports||[]){
+  if(r.status==='returned')continue;
+  const d=workDay28(r),u=r.material_usage||{};if(!d||d>now)continue;
+  if(u.day_off)off.set(d,u.off_reason||String(r.description||'').replace(/^Nghỉ:\s*/,'')||'Nghỉ');
+  else work.set(d,(work.get(d)||0)|(u.work_shift==='am'?1:u.work_shift==='pm'?2:3))
+ }
+ for(const d of work.keys())off.delete(d);
+ const first=[...work.keys(),...off.keys()].sort()[0];
+ if(first)for(const d of lich)if(d>=first&&d<now&&!work.has(d)&&!off.has(d))off.set(d,'Không có nhật ký thi công');
+ let done=0,ngoai=0;for(const [d,m] of work){const n=m===3?1:.5;done+=n;if(!lich.has(d))ngoai+=n}
+ const sorted=[...lich].sort(),total=lich.size;
+ return {total,done,ngoai:total?ngoai:0,off,start:sorted[0],end:sorted.at(-1),pct:total?Math.min(100,Math.round(done*1000/total)/10):0}
+}
+function prog236(p){
+ const x=tienDo283(p,(state.schedules||[]).find(l=>l.project_id===p.id)?.phases,(state.reports||[]).filter(r=>r.project_id===p.id));
+ return 'Đã thi công: '+x.done+(x.total?'/'+x.total:'')+' ngày'+(x.total?' ('+x.pct+'%)':'')+' · Nghỉ: '+x.off.size+' ngày'
+}
 function projectCards(){return state.projects.map(p=>`<article class="card"><span class="muted">${esc(p.code)}</span><h3>${esc(p.name)}</h3><div class="muted">📍 ${esc(p.address||'Chưa có địa chỉ')}</div><div class="muted">${esc(prog236(p))}</div><button class="btn small" data-go="detail" data-id="${p.id}">Chi tiết công trình →</button>${state.manager?` <button type="button" class="btn small primary" data-action="edit-project" data-id="${esc(p.id)}">✏️ Sửa công trình</button>`:""}</article>`).join('')||'<p class="muted">Chưa có công trình được phân quyền.</p>'}
 const ledgerTables={material_movements:'materials',project_aux_material_movements:'auxMaterials',receipt_costs:'materialPrices',aux_receipt_prices:'aux_receipt_prices'};
 async function readLedger(sb,name){
@@ -1507,7 +1525,7 @@ async function syncStockView(){
   }
  }finally{syncStockView.running=false}
 }
-async function load(){const sb=state.sb;let tables=['project_members','project_shipments','aux_receipt_prices','project_incidents','project_incident_costs','project_aux_material_movements','warehouse_requests','projects','tasks','task_updates','field_reports','report_manager_notes','report_note_replies','material_movements','material_proposals','stock_edit_requests','employee_contact_emails','leave_requests','personal_notes','user_notifications','project_documents','project_contractors','sample_drawings','sample_drawing_shares','information_requests'];if(state.manager)tables.push('proposal_quotes','profiles','external_warehouse_receipts','project_report_read_markers','receipt_costs','inventory_transfers');const res=await Promise.all(tables.map(x=>(x==='external_warehouse_receipts'||ledgerTables[x]||x==='project_incident_costs'||x==='project_members')?readLedger(sb,x):(x==='project_shipments'?sb.from(x).select('*').order('received_on',{ascending:false,nullsFirst:true}):['material_proposals','user_notifications','stock_edit_requests'].includes(x)?sb.from(x).select('*').order('created_at',{ascending:false}):sb.from(x).select('*')).limit(500).then(({data,error})=>({name:x,data,error}))));let errors=[];for(const q of res){if(q.error){errors.push(q.name+': '+q.error.message);continue}({proposal_quotes:'proposal_quotes',project_shipments:'shipments',aux_receipt_prices:'aux_receipt_prices',project_incidents:'incidents',project_incident_costs:'incidentCosts',project_aux_material_movements:'auxMaterials',warehouse_requests:'warehouseRequests',projects:'projects',tasks:'tasks',task_updates:'updates',field_reports:'reports',report_manager_notes:'reportManagerNotes',report_note_replies:'reportNoteReplies',material_movements:'materials',receipt_costs:'materialPrices',inventory_transfers:'transfers',material_proposals:'materialProposals',leave_requests:'leaves',personal_notes:'notes',user_notifications:'notifications',project_documents:'docs',project_contractors:'contractors',sample_drawings:'sampleDrawings',sample_drawing_shares:'sampleShares',information_requests:'requests',profiles:'profiles',project_members:'members',external_warehouse_receipts:'externalReceipts',stock_edit_requests:'stockEdits',employee_contact_emails:'contactEmails',project_report_read_markers:'projectReportReads'})[q.name]&&(state[({proposal_quotes:'proposal_quotes',project_shipments:'shipments',aux_receipt_prices:'aux_receipt_prices',project_incidents:'incidents',project_incident_costs:'incidentCosts',project_aux_material_movements:'auxMaterials',warehouse_requests:'warehouseRequests',task_updates:'updates',field_reports:'reports',report_manager_notes:'reportManagerNotes',report_note_replies:'reportNoteReplies',material_movements:'materials',receipt_costs:'materialPrices',inventory_transfers:'transfers',material_proposals:'materialProposals',leave_requests:'leaves',personal_notes:'notes',user_notifications:'notifications',project_documents:'docs',project_contractors:'contractors',sample_drawings:'sampleDrawings',sample_drawing_shares:'sampleShares',information_requests:'requests',project_members:'members',external_warehouse_receipts:'externalReceipts',stock_edit_requests:'stockEdits',employee_contact_emails:'contactEmails',project_report_read_markers:'projectReportReads'})[q.name]||q.name]=q.data||[])}
+async function load(){const sb=state.sb;const lich283=sb.from('project_schedules').select('project_id,phases').limit(1000).then(x=>x,()=>({}));let tables=['project_members','project_shipments','aux_receipt_prices','project_incidents','project_incident_costs','project_aux_material_movements','warehouse_requests','projects','tasks','task_updates','field_reports','report_manager_notes','report_note_replies','material_movements','material_proposals','stock_edit_requests','employee_contact_emails','leave_requests','personal_notes','user_notifications','project_documents','project_contractors','sample_drawings','sample_drawing_shares','information_requests'];if(state.manager)tables.push('proposal_quotes','profiles','external_warehouse_receipts','project_report_read_markers','receipt_costs','inventory_transfers');const res=await Promise.all(tables.map(x=>(x==='external_warehouse_receipts'||ledgerTables[x]||x==='project_incident_costs'||x==='project_members')?readLedger(sb,x):(x==='project_shipments'?sb.from(x).select('*').order('received_on',{ascending:false,nullsFirst:true}):['material_proposals','user_notifications','stock_edit_requests','field_reports'].includes(x)?sb.from(x).select('*').order('created_at',{ascending:false}):sb.from(x).select('*')).limit(500).then(({data,error})=>({name:x,data,error}))));const lich=await lich283;if(lich.data)state.schedules=lich.data;let errors=[];for(const q of res){if(q.error){errors.push(q.name+': '+q.error.message);continue}({proposal_quotes:'proposal_quotes',project_shipments:'shipments',aux_receipt_prices:'aux_receipt_prices',project_incidents:'incidents',project_incident_costs:'incidentCosts',project_aux_material_movements:'auxMaterials',warehouse_requests:'warehouseRequests',projects:'projects',tasks:'tasks',task_updates:'updates',field_reports:'reports',report_manager_notes:'reportManagerNotes',report_note_replies:'reportNoteReplies',material_movements:'materials',receipt_costs:'materialPrices',inventory_transfers:'transfers',material_proposals:'materialProposals',leave_requests:'leaves',personal_notes:'notes',user_notifications:'notifications',project_documents:'docs',project_contractors:'contractors',sample_drawings:'sampleDrawings',sample_drawing_shares:'sampleShares',information_requests:'requests',profiles:'profiles',project_members:'members',external_warehouse_receipts:'externalReceipts',stock_edit_requests:'stockEdits',employee_contact_emails:'contactEmails',project_report_read_markers:'projectReportReads'})[q.name]&&(state[({proposal_quotes:'proposal_quotes',project_shipments:'shipments',aux_receipt_prices:'aux_receipt_prices',project_incidents:'incidents',project_incident_costs:'incidentCosts',project_aux_material_movements:'auxMaterials',warehouse_requests:'warehouseRequests',task_updates:'updates',field_reports:'reports',report_manager_notes:'reportManagerNotes',report_note_replies:'reportNoteReplies',material_movements:'materials',receipt_costs:'materialPrices',inventory_transfers:'transfers',material_proposals:'materialProposals',leave_requests:'leaves',personal_notes:'notes',user_notifications:'notifications',project_documents:'docs',project_contractors:'contractors',sample_drawings:'sampleDrawings',sample_drawing_shares:'sampleShares',information_requests:'requests',project_members:'members',external_warehouse_receipts:'externalReceipts',stock_edit_requests:'stockEdits',employee_contact_emails:'contactEmails',project_report_read_markers:'projectReportReads'})[q.name]||q.name]=q.data||[])}
  try{await loadCatalog29()}catch(ex){state.catalogRev=null;errors.push('Danh sách vật tư: '+ex.message)}
  if(!state.manager){
  state.directory=[];
@@ -1518,7 +1536,7 @@ async function load(){const sb=state.sb;let tables=['project_members','project_s
 }
 await loadOrders268(sb);
 if(errors.length)message('Một số dữ liệu chưa tải được: '+errors.join(' | '),true)}
-function authHtml(){return `<div class="auth"><div class="brand gaiic-auth-brand"><strong class="gaiic-auth-name">GAII.C</strong><div class="gaiic-auth-logo">${logo}</div></div><h2 style="margin-top:30px">Đăng nhập</h2><p class="muted">Tài khoản được Ban Giám đốc cấp. Mỗi nhân viên chỉ xem dữ liệu được phân quyền.</p><form id="authForm"><label>Số điện thoại nhân viên / Email Giám đốc</label><input required type="text" name="login" autocomplete="username" placeholder="09xxxxxxxx hoặc email@domain.com"><p class="muted" style="font-size:12px">Nhân viên nhập số điện thoại và mật khẩu tạm do Giám đốc cấp. Không cần Gmail hoặc mã SMS.</p><label>Mật khẩu</label><input required type="password" name="password" autocomplete="current-password" minlength="6" placeholder="Mật khẩu"><p class="error" id="authError"></p><button type="submit" class="btn primary" style="width:100%;margin-top:14px">Đăng nhập →</button></form><div class="muted" style="margin-top:12px;padding:10px;background:#fff9f2;border-radius:10px">🔑 <b>Đăng nhập lần đầu:</b> nhập số điện thoại và mật khẩu tạm → Hệ thống yêu cầu đổi mật khẩu → đăng nhập lại bằng mật khẩu mới. Sau đó Hệ thống ghi nhớ tài khoản.</div><button type="button" class="btn" id="forgotPasswordBtn" style="margin-top:12px;width:100%">Quên mật khẩu / Lấy lại tài khoản</button><p class="muted" style="margin-top:15px">📱 <b>Đưa ứng dụng ra màn hình điện thoại:</b> iPhone dùng Safari → Chia sẻ → Thêm vào Màn hình chính. Android dùng Chrome → ⋮ → Thêm vào màn hình chính. Sau đó luôn mở từ biểu tượng này.</p><p class="muted">GAII.C Nhân viên · v2.82</p><p class="muted" style="margin-top:20px">🔒 Dữ liệu lưu trên máy chủ Supabase, bảo vệ theo từng tài khoản và công trình.</p></div>`}
+function authHtml(){return `<div class="auth"><div class="brand gaiic-auth-brand"><strong class="gaiic-auth-name">GAII.C</strong><div class="gaiic-auth-logo">${logo}</div></div><h2 style="margin-top:30px">Đăng nhập</h2><p class="muted">Tài khoản được Ban Giám đốc cấp. Mỗi nhân viên chỉ xem dữ liệu được phân quyền.</p><form id="authForm"><label>Số điện thoại nhân viên / Email Giám đốc</label><input required type="text" name="login" autocomplete="username" placeholder="09xxxxxxxx hoặc email@domain.com"><p class="muted" style="font-size:12px">Nhân viên nhập số điện thoại và mật khẩu tạm do Giám đốc cấp. Không cần Gmail hoặc mã SMS.</p><label>Mật khẩu</label><input required type="password" name="password" autocomplete="current-password" minlength="6" placeholder="Mật khẩu"><p class="error" id="authError"></p><button type="submit" class="btn primary" style="width:100%;margin-top:14px">Đăng nhập →</button></form><div class="muted" style="margin-top:12px;padding:10px;background:#fff9f2;border-radius:10px">🔑 <b>Đăng nhập lần đầu:</b> nhập số điện thoại và mật khẩu tạm → Hệ thống yêu cầu đổi mật khẩu → đăng nhập lại bằng mật khẩu mới. Sau đó Hệ thống ghi nhớ tài khoản.</div><button type="button" class="btn" id="forgotPasswordBtn" style="margin-top:12px;width:100%">Quên mật khẩu / Lấy lại tài khoản</button><p class="muted" style="margin-top:15px">📱 <b>Đưa ứng dụng ra màn hình điện thoại:</b> iPhone dùng Safari → Chia sẻ → Thêm vào Màn hình chính. Android dùng Chrome → ⋮ → Thêm vào màn hình chính. Sau đó luôn mở từ biểu tượng này.</p><p class="muted">GAII.C Nhân viên · v2.83</p><p class="muted" style="margin-top:20px">🔒 Dữ liệu lưu trên máy chủ Supabase, bảo vệ theo từng tài khoản và công trình.</p></div>`}
 function bootStatus(text){const status=$('bootStatus');if(status)status.textContent=text}
 function bounded(p,ms,reason){
  let timer;return Promise.race([Promise.resolve(p),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(reason)),ms)})]).finally(()=>clearTimeout(timer))
@@ -1561,7 +1579,7 @@ function shell(){if(state.manager){
  const aside=sections.map((sec,i)=>`<details class="director-group" open><summary><span class="director-group-icon">${i+1}</span>${esc(sec.label)} <span class="director-chevron">⌄</span></summary><div class="director-submenu">${sec.items.map(([v,t])=>`<button type="button" data-go="${v}" class="${state.view===v?'active':''}">• &nbsp;${esc(t)}</button>`).join('')}</div></details>`).join('');
  const date=new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
  return `<div class="desktop director-desktop">
- <aside class="side director-side"><div class="director-logo"><div class="director-primary-emblem"><img src="logo.svg?v=1.3.50" alt="Logo GAII.C"></div><div><strong>GAII.C</strong><small>QUẢN LÝ DỰ ÁN NỘI BỘ</small></div></div><div class="director-side-heading">BẢNG ĐIỀU KHIỂN</div><button class="director-home ${state.view==='home'?'active':''}" data-go="home">⌂ &nbsp; Trang chủ</button><div class="director-side-heading">DANH MỤC CHỨC NĂNG</div>${aside}<a class="director-app-link" href="nhan-vien.html?v=2.82" target="_blank" rel="noopener noreferrer">📱 Nhân viên ↗</a><button type="button" data-action="signout" class="director-signout">Đăng xuất ⇥</button><div class="director-side-footer"><small>Phiên Bản 2.82</small></div></aside>
+ <aside class="side director-side"><div class="director-logo"><div class="director-primary-emblem"><img src="logo.svg?v=1.3.50" alt="Logo GAII.C"></div><div><strong>GAII.C</strong><small>QUẢN LÝ DỰ ÁN NỘI BỘ</small></div></div><div class="director-side-heading">BẢNG ĐIỀU KHIỂN</div><button class="director-home ${state.view==='home'?'active':''}" data-go="home">⌂ &nbsp; Trang chủ</button><div class="director-side-heading">DANH MỤC CHỨC NĂNG</div>${aside}<a class="director-app-link" href="nhan-vien.html?v=2.83" target="_blank" rel="noopener noreferrer">📱 Nhân viên ↗</a><button type="button" data-action="signout" class="director-signout">Đăng xuất ⇥</button><div class="director-side-footer"><small>Phiên Bản 2.83</small></div></aside>
  <div class="director-main"><header class="director-topbar"><div><small>HỆ THỐNG QUẢN LÝ DỰ ÁN NỘI BỘ</small><h2 aria-label="Đường dẫn" style="white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:clamp(15px,1.6vw,22px)">${pagePath.filter(Boolean).map((t,i)=>`<button type="button" class="crumb28" data-action="path28" data-dest="${esc(i===0&&sections.some(sec=>sec.label===t)?'group':state.view==='manager-detail'?['group','projects','detail','current'][i]:'current')}">${esc(t)}</button>`).join(' <span style="color:#a9784b" aria-hidden="true">&gt;</span> ')}</h2><div hidden id="projectLinks28">${(sections.find(sec=>sec.label===pagePath[0])?.items||[]).map(([id,t])=>`<button type="button" data-go="${esc(id)}">${esc(t)}</button>`).join('')}</div></div><div class="director-topright"><span class="director-online">● Đã kết nối dữ liệu</span><span>${date}</span><span class="director-user-initial">${esc((state.profile.full_name||'G').trim().slice(0,1).toUpperCase())}</span><button data-go="profile" class="director-user">${esc(state.profile.full_name||'Giám đốc')} ⌄</button><button class="director-exit" data-action="signout" title="Đăng xuất">➜</button></div></header><nav class="desknav director-mobile-nav">${[['home','Trang chủ'],['tasks','Công việc'],['materials','Kho vật tư'],['projects','Dự án'],['profiles','Nhân viên']].map(([v,t])=>`<button data-go="${v}">${t}</button>`).join('')}</nav><main class="workspace" id="main"></main></div></div>`
 }
 
@@ -2647,7 +2665,7 @@ function staffProfile(){
  <hr><button class="btn" data-go="leaves">📋 Xin nghỉ / Xin về sớm / Xin nghỉ phép →</button></div>
  <div class="card"><h3>💾 Dữ liệu tài khoản</h3><p class="muted">Dữ liệu công việc, báo cáo và vật liệu được lưu trên máy chủ. Có thể tải bản sao JSON về thiết bị.</p><button class="btn small" data-action="export-backup">Tải bản sao JSON</button></div>
  <div class="card"><h3>🔒 Lưu ý bảo mật nội bộ</h3><p>Toàn bộ thông tin trên hệ thống thuộc nội bộ GAII.C, không được chia sẻ ra bên ngoài khi chưa được phép.</p></div>
- <p class="muted" style="margin-top:16px">GAII.C Nhân viên · v2.82 · Phiên đăng nhập được lưu trên thiết bị này.</p><button class="btn danger" data-action="signout">Đăng xuất</button>`;
+ <p class="muted" style="margin-top:16px">GAII.C Nhân viên · v2.83 · Phiên đăng nhập được lưu trên thiết bị này.</p><button class="btn danger" data-action="signout">Đăng xuất</button>`;
 }
 function staffLeaves(){return `<div class="card"><h3>Gửi đơn xin nghỉ</h3><form id="leaveForm"><label>Loại đơn</label><select name="request_type">${option([['nghi','Xin nghỉ'],['ve_som','Xin về sớm'],['nghi_phep','Xin nghỉ phép']])}</select><div class="two"><div><label>Từ ngày</label><input name="from_date" type="date" value="${today()}" required></div><div><label>Đến ngày</label><input name="to_date" type="date" value="${today()}"></div></div><label>Thời lượng</label><select name="day_part">${option([['ca_ngay','Cả ngày'],['nua_ngay_sang','Nửa ngày sáng'],['nua_ngay_chieu','Nửa ngày chiều']])}</select><label>Giờ về sớm (nếu có)</label><input name="early_time" type="time"><label>Lý do *</label><textarea name="reason" required></textarea><button class="btn primary" type="submit">Gửi Ban Giám đốc</button></form></div><h3>Đơn đã gửi</h3>${state.leaves.filter(l=>l.employee_id===state.user.id).sort((a,b)=>b.created_at.localeCompare(a.created_at)).map(l=>`<div class="item"><b>${esc(l.request_type.replace('_',' '))} · ${prettyDate(l.from_date)}</b><div class="tag">${esc(l.status.replace('_',' '))}</div><p>${esc(l.reason)}</p>${l.manager_comment?`<p>Ý kiến quản lý: ${esc(l.manager_comment)}</p>`:''}</div>`).join('')||'<p class="muted">Chưa gửi đơn.</p>'}`}
 function directorStaffNewMessages(){
@@ -2674,7 +2692,7 @@ function managerView(){if(state.view==='manager-detail')return managerProjectDet
   if(seenProjects.has(r.project_id)||seenEmployees.has(r.author_id))return false;
   seenProjects.add(r.project_id);seenEmployees.add(r.author_id);return true;
  });
- return `<section class="director-hero"><div class="director-hero-copy"><div class="director-brand-heading"><div class="director-home-logo"><img src="logo.svg?v=1.3.50" alt="Logo GAII.C"></div><div class="director-brand-lines"><small>GAII.C · PHẦN MỀM QUẢN LÝ NỘI BỘ</small><h1 class="director-title-singleline">Hệ thống quản lý dự án nội bộ</h1></div></div><p>Xin chào ${esc(state.profile.full_name||'Giám đốc')}. Theo dõi công việc, dự án và kho vật tư tại một nơi.</p><em>Phiên bản 2.82</em></div><button data-go="tasks" class="director-hero-cta">Xem công việc →</button></section>
+ return `<section class="director-hero"><div class="director-hero-copy"><div class="director-brand-heading"><div class="director-home-logo"><img src="logo.svg?v=1.3.50" alt="Logo GAII.C"></div><div class="director-brand-lines"><small>GAII.C · PHẦN MỀM QUẢN LÝ NỘI BỘ</small><h1 class="director-title-singleline">Hệ thống quản lý dự án nội bộ</h1></div></div><p>Xin chào ${esc(state.profile.full_name||'Giám đốc')}. Theo dõi công việc, dự án và kho vật tư tại một nơi.</p><em>Phiên bản 2.83</em></div><button data-go="tasks" class="director-hero-cta">Xem công việc →</button></section>
  ${directorStaffNewMessages()}
  <div class="director-kpis">${boxes.map(([t,num,ico,desc])=>`<div class="director-kpi"><small>${esc(t)}</small><div class="director-kpi-mid"><strong>${num}</strong><span>${ico}</span></div><small>${esc(desc)}</small></div>`).join('')}</div>
  <div class="director-section-title"><h2>4 phân hệ quản lý</h2><span>Chọn để mở chức năng</span></div>
@@ -3093,13 +3111,13 @@ function workDay28(r){
 function log28(reports){
  return reports.filter(r=>r.status!=='returned').flatMap(r=>{
   const u=r.material_usage||{},teams=Array.isArray(u.teams)&&u.teams.length?u.teams:[{work:r.description,problems:r.problems}];
-  return teams.map((t,teamIndex)=>({teamIndex,shift:u.work_shift,day:workDay28(r),team:t.name||'',by:profileName(r.author_id),work:t.work||r.description||'',category:t.cat||'',workers:t.workers||'',weather:u.weather||'',note:t.problems||'',progress:t.percent??'',id:r.id}))
+  return teams.map((t,teamIndex)=>({off:!!u.day_off,teamIndex,shift:u.work_shift,day:workDay28(r),team:t.name||'',by:profileName(r.author_id),work:t.work||r.description||'',category:t.cat||'',workers:t.workers||'',weather:u.weather||'',note:t.problems||'',progress:t.percent??'',id:r.id}))
  }).filter(l=>l.day&&l.work.trim()).sort((a,b)=>b.day.localeCompare(a.day))
 }
 function table28(phase,logs,now){
  const days=[],work=new Map(),norm=x=>x.trim().replace(/\s+/g,' ').toLocaleLowerCase('vi');
  for(let t=Date.parse(phase.start);t<=Date.parse(phase.end);t+=86400000)days.push(new Date(t).toISOString().slice(0,10));
- const active=logs.filter(l=>l.day>=phase.start&&l.day<=phase.end);
+ const active=logs.filter(l=>!l.off&&l.day>=phase.start&&l.day<=phase.end);
  for(const l of active)for(const [line,part] of l.work.split(/\r?\n/).entries()){
   const text=part.replace(/^\s*(?:\d+[.)]\s*|[-•]\s+)/,'').trim();if(!text)continue;
   const k=norm(text);
@@ -3131,11 +3149,9 @@ function actual31(logs){
  for(const l of logs)dates.set(l.day,(dates.get(l.day)||0)|(l.shift==='am'?1:l.shift==='pm'?2:3));
  return [...dates.values()].reduce((a,b)=>a+(b===3?1:.5),0)
 }
-function meter31(phases,logs,now,fmt){
- const days=new Set();
- for(const p of phases)for(let t=Date.parse(p.start);t<=Date.parse(p.end);t+=86400000)days.add(new Date(t).toISOString().slice(0,10));
- const dates=[...days].sort(),elapsed=dates.filter(d=>d<=now).length,total=dates.length,actual=actual31(logs.filter(l=>days.has(l.day)&&l.day<=now)),pct=total?Math.round(actual*1000/total)/10:0;
- return `<div class="meter31"><span>Thời gian <b>${fmt(dates[0])} – ${fmt(dates.at(-1))}</b></span><div role="progressbar" aria-label="Tiến độ thi công" aria-valuenow="${pct}"><div style="width:${pct}%"></div></div><span>Đã thi công: <b>${actual}/${total}</b> ngày</span><span style="color:#c0392b">Nghỉ: <b>${Math.max(0,elapsed-actual)}</b> ngày</span></div>`
+function meter31(project,phases,reports,fmt){
+ const x=tienDo283(project,phases,reports);
+ return `<div class="meter31"><span>Thời gian <b>${fmt(x.start)} – ${fmt(x.end)}</b></span><div role="progressbar" aria-label="Tiến độ thi công" aria-valuenow="${x.pct}"><div style="width:${x.pct}%"></div></div><span>Đã thi công: <b>${x.done}/${x.total}</b> ngày (${x.pct}%)</span>${x.ngoai?`<span>Ngoài lịch: <b>${x.ngoai}</b> ngày</span>`:''}<span style="color:#c0392b">Nghỉ: <b>${x.off.size}</b> ngày</span></div>`
 }
 function updateReport31(old,l,name,shift){
  const u=structuredClone(old.material_usage||{}),teams=u.teams?.length?u.teams:null;
@@ -3204,7 +3220,7 @@ function open31(i){
 }
   const buttons=(i,r)=>`<td class="ops28">${btn("edit","Sửa",`data-i="${i}"`)}${btn('up','↑',`data-i="${i}" aria-label="Đưa lên" ${i?'':'disabled'}`)}${btn('down','↓',`data-i="${i}" aria-label="Đưa xuống" ${i<m.rows.length-1?'':'disabled'}`)}${btn('remove','Xóa',`data-i="${i}" ${Object.keys(r.actual).length?'disabled title="Dòng có nhật ký nhân viên"':''}`)}</td>`;
   const dow=d=>new Date(d).getUTCDay(),week=d=>[0,6].includes(dow(d))?'week28':'';
-  box.innerHTML=`${meter31(phases,logs,reportDayKey(new Date()),fmt)}<details class="detail31" ${box.dataset.expanded?"open":""}><summary>Chi tiết</summary><div class="split31"><div class="summary28">
+  box.innerHTML=`${meter31(project,phases,source31,fmt)}<details class="detail31" ${box.dataset.expanded?"open":""}><summary>Chi tiết</summary><div class="split31"><div class="summary28">
   <div><b>Lịch thi công</b><div class="bar28"><label>Ngày bắt đầu<input type="date" data-key="start" value="${phase.start}"></label><label>Ngày kết thúc<input type="date" data-key="end" value="${phase.end}"></label></div>
   <div class="bar28"><select aria-label="Giai đoạn" data-key="phase">${opts(phases.map((p,i)=>[i,'Giai đoạn '+(i+1)]),index)}</select>${btn('addPhase','+ Thêm giai đoạn')}${phases.length>1?btn('delPhase','Xóa giai đoạn'):''}</div></div>
   <div><b>Các giai đoạn</b>${phases.map((p,i)=>`<div>Giai đoạn ${i+1} · ${fmt(p.start)} – ${fmt(p.end)} · ${num(p.start,p.end)} ngày</div>`).join('')}<b>Tổng cộng ${phases.reduce((a,p)=>a+num(p.start,p.end),0)} ngày</b></div>
@@ -3219,7 +3235,7 @@ function open31(i){
   }).join('')}${buttons(i,r)}</tr>`).join('')}</tbody></table></div>
   <div class="bar28 controls28"><small>● Có nhật ký từ nhân viên</small>${btn('add','+ Thêm dòng')}${btn('less','− Bớt dòng')}${btn('save',busy?'Đang lưu…':'Lưu thông tin','class="save28" '+(busy?'disabled':''))}<span role="status">${dirty?'Chưa lưu':''}</span></div></div></div>
   <details class="journal28" ${box.dataset.closed?'':'open'}><summary>Nhật ký thi công</summary>
-  <div class="bar28"><span>Thực tế toàn công trình <b>${actual31(logs)} ngày</b></span><label>Tổ đội <select data-key="team">${opts([['','Tất cả'],...groups.map(g=>[g,g])],team)}</select></label>
+  <div class="bar28"><span>Thực tế toàn công trình <b>${actual31(logs.filter(l=>!l.off))} ngày</b></span><label>Tổ đội <select data-key="team">${opts([['','Tất cả'],...groups.map(g=>[g,g])],team)}</select></label>
   <label>Số dòng <select data-key="limit">${opts([5,10,20,50].map(n=>[n,n]),limit)}</select></label>${btn('printLog','Xuất PDF / In nhật ký')}${btn('excelLog','Xuất Excel nhật ký')}</div>
   <div class="log28"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${filtered.slice(page*limit,(page+1)*limit).map(l=>tr(diary(l))).join('')||'<tr><td colspan="8">Chưa có nhật ký thi công.</td></tr>'}</tbody></table></div>
   <div class="bar28">${btn('prev','Trước',page?'':'disabled')} ${page+1} / ${pages} ${btn('next','Sau',page+1<pages?'':'disabled')}</div></details></details>`;
@@ -3237,7 +3253,7 @@ function open31(i){
      const table=sb.from('project_schedules');
      const {data,error}=await (rev?table.update({phases,revision:rev+1}).eq('project_id',pid).eq('revision',rev):table.insert({project_id:pid,phases})).select('revision').maybeSingle();
      if(error||!data)throw Error(error?.code==='23505'||!error?'Lịch đã được sửa ở nơi khác. Mở lại công trình để xem bản mới.':error.message);
-     rev=data.revision;dirty=false;message('Đã lưu lịch thi công.');
+     rev=data.revision;dirty=false;state.schedules=[{project_id:pid,phases:structuredClone(phases)},...(state.schedules||[]).filter(x=>x.project_id!==pid)];message('Đã lưu lịch thi công.');
     }catch(ex){err(ex)}finally{busy=false;box.inert=false;draw()}return
    }
    if(op==='prev'||op==='next'){page+=op==='prev'?-1:1;draw();return}
@@ -4246,26 +4262,20 @@ function docView(sub){
 }
 // 2.73 Tiến độ app nhân viên: lấy lịch từ web, ngày thi công = ngày có báo cáo hiện trường
 async function progress236(p,root){
- const fmt=d=>d?d.split('-').reverse().join('/'):'—',day=t=>new Date(t).toISOString().slice(0,10),pid=p.id;
+ const fmt=d=>d?d.split('-').reverse().join('/'):'—',pid=p.id;
  try{
   const [plan,reports]=await Promise.all([state.sb.from('project_schedules').select('phases').eq('project_id',pid).maybeSingle().then(x=>x,()=>({})),staffPages(()=>state.sb.from('field_reports').select('id,created_at,description,material_usage,status').eq('project_id',pid))]);
   if(!root.isConnected)return;
-  const list=(reports||[]).filter(r=>r.status!=='returned'),days=new Set();
-  for(const ph of plan?.data?.phases||[])if(ph?.start&&ph?.end)for(let t=Date.parse(ph.start);t<=Date.parse(ph.end)&&days.size<4000;t+=86400000)days.add(day(t));
-  if(!days.size&&p.start_date&&p.expected_end_date>=p.start_date)for(let t=Date.parse(p.start_date);t<=Date.parse(p.expected_end_date)&&days.size<4000;t+=86400000)days.add(day(t));
-  const off=new Map(),work=new Set();
-  for(const r of list){const d=workDay28(r),u=r.material_usage||{};if(u.day_off)off.set(d,u.off_reason||String(r.description||'').replace(/^Nghỉ:\s*/,'')||'Nghỉ');else work.add(d)}
-  for(const d of work)off.delete(d);
-  const today=reportDayKey(new Date()),first=[...work,...off.keys()].sort()[0];if(first)for(const d of days)if(d>=first&&d<today&&!work.has(d)&&!off.has(d))off.set(d,'Không có báo cáo hiện trường');
-  const total=days.size,done=work.size,nOff=off.size,sorted=[...days].sort(),pct=total?Math.min(100,Math.round(done*100/total)):0;
+  if(plan?.error)console.warn('Lịch thi công',plan.error.message);
+  const {total,done,off,pct,start,end}=tienDo283(p,plan?.data?.phases,reports),nOff=off.size;
   const offList=[...off].sort((a,b)=>b[0].localeCompare(a[0])).map(([d,why])=>`<li>${fmt(d)} – ${esc(why)}</li>`).join('');
   root.innerHTML=`<h3>🏗️ Tiến độ thi công</h3>
-  ${total?`<p>Thời gian: <b>${fmt(sorted[0])} – ${fmt(sorted.at(-1))}</b></p>`:'<p class="muted">Chưa có lịch thi công trên web.</p>'}
-  <p style="font-size:16px">Đã thi công: <b>${done}${total?'/'+total:''}</b> ngày &nbsp;·&nbsp; <span style="color:#c0392b">Nghỉ: <b>${nOff}</b> ngày</span></p>
+  ${total?`<p>Thời gian: <b>${fmt(start)} – ${fmt(end)}</b></p>`:'<p class="muted">Chưa có lịch thi công trên web.</p>'}
+  <p style="font-size:16px">Đã thi công: <b>${done}${total?'/'+total:''}</b> ngày${total?` (${pct}%)`:''} &nbsp;·&nbsp; <span style="color:#c0392b">Nghỉ: <b>${nOff}</b> ngày</span></p>
   <div class="staff-track"><i style="width:${pct}%"></i></div>
   <p>Hạng mục: ${esc(p.work_category||'Chưa cập nhật')}</p>
   ${offList?`<details><summary>Ngày nghỉ (${nOff})</summary><ul style="margin:6px 0;padding-left:20px">${offList}</ul></details>`:''}
-  <p class="muted">Ngày thi công là ngày có báo cáo hiện trường gửi về.</p>`
+  <p class="muted">Tiến độ tính theo nhật ký thi công gửi về. Làm một buổi tính nửa ngày.</p>`
  }catch(ex){if(root.isConnected)root.innerHTML='<h3>🏗️ Tiến độ thi công</h3><p class="muted">Chưa tải được tiến độ. Mở lại sau.</p>'}
 }
 // 2.73: giữ nguyên chỗ đang xem (mục đang mở, vị trí cuộn) sau khi duyệt
@@ -5246,7 +5256,7 @@ if(e.target.name==='unit'){const field=e.target.closest('form')?.querySelector('
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollTaskSignals().catch(()=>{});pollStaffUploadUpdates().catch(()=>{})}});
 // Auto-update: check the published release when launching or returning to the app.
 // Do not interrupt a user actively typing in a form; update on next foreground visit.
-const GAIIC_APP_VERSION='2.82';
+const GAIIC_APP_VERSION='2.83';
 let gaiicDeferredUpdate=null;
 async function checkGaiicAppVersion(){
  if(document.hidden || !navigator.onLine)return;
