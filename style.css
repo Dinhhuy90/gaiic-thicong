@@ -1283,3 +1283,5 @@ select.one270{appearance:none;-webkit-appearance:none;pointer-events:none;backgr
 #directorMaterialForm .left273.due273{color:#b42318}
 #directorMaterialForm .left273.ok273{color:#2e7d32}
 #directorMaterialForm .picked24.row273{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 16px}
+
+#app #main .master30 #filter30{width:min(580px,100%)!important;max-width:100%!important}
