@@ -3008,7 +3008,7 @@ function renderReportDays(reports,showProject=false){
    const id=employeeIdentity(report.author_id);
    const notes=state.reportManagerNotes.filter(n=>n.report_id===report.id).sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
    const d=new Date(report.created_at),hm=isNaN(d)?'':String(d.getHours()).padStart(2,'0')+'h'+String(d.getMinutes()).padStart(2,'0');
-   return `<div class="actone236" id="gaiic-report-${esc(report.id)}"><div class="actline236"><span class="nv236"><button type="button" class="gaiic-report-meta-link" data-action="employee-detail" data-id="${esc(report.author_id)}" title="${esc(id?.full_name||profileName(report.author_id))}">${esc(id?.employee_code||'Chưa cấp mã')}</button><small class="hm236">${hm}</small></span><span class="btns236">${report.status==='pending'?`<button type="button" class="btn small" data-action="review-report" data-id="${esc(report.id)}" data-status="approved">Duyệt</button>`:`<span class="ok236">${esc(report.status==='approved'?'Đã duyệt':report.status==='returned'?'Yêu cầu sửa':(report.status||'—'))}</span>`}<button type="button" class="btn small" data-note236>Gửi ghi chú${notes.length?' ('+notes.length+')':''}</button></span></div>
+   return `<div class="actone236" id="gaiic-report-${esc(report.id)}"><div class="actline236"><span class="nv236"><button type="button" class="gaiic-report-meta-link" data-action="employee-detail" data-id="${esc(report.author_id)}" title="${esc(id?.full_name||profileName(report.author_id))}">${esc(id?.employee_code||'Chưa cấp mã')}</button><small class="hm236">${hm}</small></span><span class="btns236">${report.status==='pending'?`<button type="button" class="btn small" data-action="review-report" data-id="${esc(report.id)}" data-status="approved">Duyệt</button>`:`<span class="ok236">${esc(report.status==='approved'?'Đã duyệt':report.status==='returned'?'Yêu cầu sửa':(report.status||'—'))}</span>`}${state.manager?`<button type="button" class="btn small" data-edit-report="${esc(report.id)}">Sửa</button>`:''}<button type="button" class="btn small" data-note236>Gửi ghi chú${notes.length?' ('+notes.length+')':''}</button></span></div>
  <div class="note236" hidden><form id="reportManagerNoteForm" class="gaiic-report-note-form" data-report-id="${esc(report.id)}"><textarea name="note" rows="2" required maxlength="2000" placeholder="Ghi chú cho nhân viên..."></textarea><button type="submit" class="btn small primary">Gửi</button> <button type="button" class="btn small" data-note236>Hủy</button></form>${notes.map(n=>{
  const replies=state.reportNoteReplies.filter(r=>r.note_id===n.id).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
  return `<div class="gaiic-report-note-entry"><button class="gaiic-report-note-dismiss" type="button" data-action="dismiss-report-note" aria-label="Ẩn ghi chú này" title="Ẩn ghi chú">✕</button><p><b>Đã gửi:</b> ${esc(n.note)} <small>· ${prettyTime(n.created_at)}</small></p>${replies.map(r=>`<p class="gaiic-report-note-reply"><b>Phản hồi:</b> ${esc(r.reply)} <small>· ${prettyTime(r.created_at)}</small></p>`).join('')}</div>`}).join('')}</div></div>`}).join('');
@@ -5256,7 +5256,7 @@ if(e.target.name==='unit'){const field=e.target.closest('form')?.querySelector('
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollTaskSignals().catch(()=>{});pollStaffUploadUpdates().catch(()=>{})}});
 // Auto-update: check the published release when launching or returning to the app.
 // Do not interrupt a user actively typing in a form; update on next foreground visit.
-const GAIIC_APP_VERSION='2.85';
+const GAIIC_APP_VERSION='2.86';
 let gaiicDeferredUpdate=null;
 async function checkGaiicAppVersion(){
  if(document.hidden || !navigator.onLine)return;
@@ -5666,3 +5666,70 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.name==='unit_price')delete e.target.dataset.auto236},true);
 document.addEventListener('input',e=>{const f=e.target.closest?.('#directorMaterialForm');if(!f)return;if(e.target.name==='pay_amount269')delete e.target.dataset.auto269;else sync269(f)});
 document.addEventListener('change',e=>{const f=e.target.closest?.('#directorMaterialForm');if(f)sync269(f)});
+
+/* Địa chỉ web đổi theo mục đang mở */
+;(()=>{
+ const slug=s=>String(s).toLowerCase().replaceAll('đ','d').normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ window.gaiicRoute=(read,apply,brand)=>{
+  let want=location.hash.startsWith('#/')?location.hash:'',last='',timer=0;
+  const now=()=>{const r=read();return r&&{hash:'#/'+r.parts.map(x=>encodeURIComponent(x)).join('/'),title:r.title}};
+  const sync=()=>{
+   if(location.hash&&!location.hash.startsWith('#/'))return;
+   const r=now();if(!r)return;
+   if(want){const w=want;want='';if(w!==r.hash&&apply(w.slice(2).split('/').map(decodeURIComponent))!==false){last=w;return later()}}
+   if(r.hash!==location.hash){history[last?'pushState':'replaceState'](history.state,'',location.pathname+location.search+r.hash)}
+   last=r.hash;const t=brand+' | '+r.title;if(document.title!==t)document.title=t;
+  };
+  const later=()=>{if(!timer)timer=setTimeout(()=>{timer=0;sync()},200)};
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+  addEventListener('popstate',()=>{if(location.hash.startsWith('#/')){last=location.hash;apply(location.hash.slice(2).split('/').map(decodeURIComponent));later()}});
+  later();
+ };
+ window.gaiicSlug=slug;
+})();
+;(()=>{
+ const NAMES={home:'Trang chủ',tasks:'Công việc',reports:'Báo cáo hiện trường',leaves:'Đơn xin nghỉ',catalog29:'Danh mục vật tư',materials:'Kho vật tư','materials-stock-manager':'Tồn kho',profiles:'Nhân viên',addstaff:'Thêm nhân viên',messages:'Tin nhắn',profile:'Tài khoản',projects:'Dự án',detail:'Chi tiết công trình','manager-detail':'Chi tiết công trình',notes:'Việc của tôi',requests:'Yêu cầu','materials-menu':'Vật tư','materials-out':'Xuất vật tư','materials-transfer':'Chuyển vật tư','aux-out':'Xuất vật tư phụ'};
+ const key=v=>gaiicSlug(NAMES[v]||v);
+ const views=Object.keys(NAMES);
+ gaiicRoute(()=>{
+  if(!state.user||!state.view||!document.querySelector('.director-desktop,.app-staff,.app-phone'))return null;
+  const parts=[key(state.view)];if(/detail/.test(state.view)&&state.detailId)parts.push(state.detailId);
+  return {parts,title:NAMES[state.view]||'Thi công'};
+ },([k,id])=>{
+  const view=views.find(v=>key(v)===k&&(v!=='manager-detail')===(!state.manager||v!=='detail'))||views.find(v=>key(v)===k)||k;
+  const found=id&&state.projects.find(p=>String(p.id)===id);
+  setView(view,found?found.id:undefined);
+ },'GaiiC');
+
+ /* Admin sửa báo cáo nhân viên */
+ document.addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-edit-report]');if(!b||!state.manager||$('edit-report286'))return;
+  e.preventDefault();
+  const r=state.reports.find(x=>String(x.id)===b.dataset.editReport);if(!r)return message('Không tìm thấy báo cáo.',true);
+  const u=structuredClone(r.material_usage||{}),teams=!u.day_off&&Array.isArray(u.teams)&&u.teams.length?u.teams:null;
+  const area=(label,name,value,rows=2)=>`<label style="display:block;margin:8px 0">${label}<textarea name="${name}" rows="${rows}" maxlength="4000" style="width:100%">${esc(value??'')}</textarea></label>`;
+  const input=(label,name,value,type='text')=>`<label style="display:block;margin:8px 0">${label}<input name="${name}" type="${type}" value="${esc(value??'')}" style="width:100%"></label>`;
+  const body=u.day_off?area('Lý do nghỉ','off_reason',u.off_reason):teams?teams.map((t,i)=>`<fieldset style="border:1px solid #d8c5b0;border-radius:10px;margin:8px 0;padding:8px 10px"><legend><b>${esc(t.name||'Tổ đội')}</b>${t.cat?' · '+esc(t.cat):''}</legend>${area('Nội dung','work'+i,t.work,3)}${input('Số công nhân','workers'+i,t.workers,'number')}${input('Thời tiết','weather'+i,t.weather||u.weather)}${area('Ghi chú','problems'+i,t.problems)}</fieldset>`).join(''):area('Nội dung','description',r.description,4)+area('Ghi chú','problems',r.problems);
+  const d=document.createElement('div');d.id='edit-report286';
+  d.style.cssText='position:fixed;inset:0;z-index:60;background:#271204bb;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px';
+  d.innerHTML=`<form class="card" style="width:min(640px,100%);margin:auto"><h3>Sửa báo cáo · ${esc(profileName(r.author_id))} · ${prettyDate(workDay28(r))}</h3>${input('Ngày làm','work_date',String(workDay28(r)).slice(0,10),'date')}${u.day_off?'':`<label style="display:block;margin:8px 0">Thời gian<select name="work_shift" style="width:100%">${[['full','Cả ngày'],['am','Buổi sáng'],['pm','Buổi chiều']].map(([v,t])=>`<option value="${v}"${(teams?.[0]?.work_shift||u.work_shift)===v?' selected':''}>${t}</option>`).join('')}</select></label>`}${body}${u.day_off?'':area('Phát sinh','field_extra',u.field_extra)}<div style="display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:inherit;padding-top:8px"><button type="button" class="btn" data-cancel>Hủy</button><button type="submit" class="btn primary">Lưu</button></div></form>`;
+  document.body.append(d);
+  d.querySelector('[data-cancel]').onclick=()=>d.remove();
+  d.querySelector('form').onsubmit=async ev=>{
+   ev.preventDefault();const f=new FormData(ev.currentTarget),v=n=>String(f.get(n)??'').trim(),save=ev.currentTarget.querySelector('[type=submit]');
+   const row={};if(v('work_date'))u.work_date=v('work_date');
+   if(u.day_off){u.off_reason=v('off_reason');row.description='Nghỉ: '+u.off_reason}
+   else{
+    u.work_shift=v('work_shift');u.field_extra=v('field_extra');
+    if(teams){
+     teams.forEach((t,i)=>{t.work=v('work'+i);t.workers=v('workers'+i)===''?'':typeof t.workers==='number'?Number(v('workers'+i)):v('workers'+i);t.weather=v('weather'+i);t.problems=v('problems'+i);if(t.work_shift)t.work_shift=u.work_shift});
+     row.description=teams.map((x,i)=>`${i+1}. ${x.name}${x.cat?' ('+x.cat+')':''}`+(x.work?'\n'+x.work:'')+ctvText261(x)).join('\n');
+     row.problems=teams.filter(x=>x.problems).map(x=>`${x.name}: ${x.problems}`).join('\n');
+    }else{row.description=v('description');row.problems=v('problems')}
+   }
+   row.material_usage=u;save.disabled=true;
+   try{const data=await update('field_reports',row,r.id);state.reports=state.reports.map(x=>x.id===data.id?data:x);d.remove();render();message('Đã lưu báo cáo.')}
+   catch(x){save.disabled=false;message('Chưa lưu được: '+x.message,true)}
+  };
+ });
+})();
