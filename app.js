@@ -5256,7 +5256,7 @@ if(e.target.name==='unit'){const field=e.target.closest('form')?.querySelector('
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollTaskSignals().catch(()=>{});pollStaffUploadUpdates().catch(()=>{})}});
 // Auto-update: check the published release when launching or returning to the app.
 // Do not interrupt a user actively typing in a form; update on next foreground visit.
-const GAIIC_APP_VERSION='2.86';
+const GAIIC_APP_VERSION='2.87';
 let gaiicDeferredUpdate=null;
 async function checkGaiicAppVersion(){
  if(document.hidden || !navigator.onLine)return;
@@ -5732,4 +5732,21 @@ document.addEventListener('change',e=>{const f=e.target.closest?.('#directorMate
    catch(x){save.disabled=false;message('Chưa lưu được: '+x.message,true)}
   };
  });
+})();
+
+/* Quản trị tự thấy báo cáo mới từ app nhân viên, không phải tải lại trang */
+;(()=>{
+ let busy=false;
+ const typing=()=>{const a=document.activeElement;return !!$('overlay')||!!$('edit-report286')||!!document.querySelector('dialog[open],#plan28[data-dirty="1"]')||!!a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
+ async function check(){
+  if(busy||document.hidden||!state.user||!state.manager||typing())return;busy=true;
+  try{
+   const {data,error}=await state.sb.from('field_reports').select('id,status,description,problems,material_usage').order('created_at',{ascending:false}).limit(60);
+   if(!error){
+    const have=new Map(state.reports.map(r=>[r.id,JSON.stringify([r.status,r.description,r.problems,r.material_usage])]));
+    if(data.some(r=>have.get(r.id)!==JSON.stringify([r.status,r.description,r.problems,r.material_usage]))){await load();if(!typing()){const y=scrollY;render();scrollTo(0,y)}}
+   }
+  }catch(e){}finally{busy=false}
+ }
+ setInterval(check,20000);addEventListener('focus',check);document.addEventListener('visibilitychange',check);
 })();
